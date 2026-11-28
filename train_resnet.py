@@ -21,7 +21,8 @@ from torch.utils.data import DataLoader
 
 import ensf519_final_project as asl
 
-MODEL_DISPLAY_NAME = "ResNet-18 (ImageNet-pretrained, fine-tuned)"
+PRETRAINED_DESCRIPTION = "ResNet-18, ImageNet-pretrained, fine-tuned"
+RANDOM_INIT_DESCRIPTION = "ResNet-18, random initialization"
 REQUIRED_TRAINING_SPLITS = ("train", "val", "test")
 
 
@@ -215,11 +216,12 @@ def main() -> None:
     model = asl.build_resnet18(len(info.class_names), pretrained=not (args.no_pretrained or args.eval_only))
     model = model.to(device)
     if args.eval_only:
-        summary = asl.read_json(results_path) if results_path.is_file() else {"model": MODEL_DISPLAY_NAME}
+        summary = asl.read_json(results_path) if results_path.is_file() else {}
     else:
         asl.write_json({k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
                        args.results_dir / asl.CONFIG_FILE)
-        summary = {"model": MODEL_DISPLAY_NAME, "architecture": info.architecture,
+        description = RANDOM_INIT_DESCRIPTION if args.no_pretrained else PRETRAINED_DESCRIPTION
+        summary = {"model": description, "architecture": info.architecture,
                    "total_parameters": asl.count_parameters(model),
                    **train(model, args, device, info)}
 
