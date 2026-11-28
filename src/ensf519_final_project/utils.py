@@ -82,7 +82,7 @@ def download_asl_dataset(data_dir):
                     "Path": rel_path,
                 })
         if test_rows:
-            write_rows(os.path.join(data_dir, "test.csv"), test_rows)
+            write_rows(os.path.join(data_dir, "test_official.csv"), test_rows)
     print("Saved to", data_dir)
 
 def block_of(row, block_size=150):
@@ -96,7 +96,7 @@ def block_of(row, block_size=150):
     return row["ClassId"], (image_num - 1) // block_size
 
 def split_dataset(data_dir, val_fraction=0.15, test_fraction=0.15, seed=519):
-    """Split train_all.csv into train.csv, val.csv by adjacent blocks.
+    """Split train_all.csv into train.csv, val.csv, and test.csv by adjacent blocks.
 
     Because the Kaggle ASL images are sequential burst frames,
     each class is divided into adjacent blocks before assigning splits so
@@ -110,11 +110,33 @@ def split_dataset(data_dir, val_fraction=0.15, test_fraction=0.15, seed=519):
         blocks_by_class.setdefault(class_id, set()).add(track)
 
     rng = random.Random(seed)
+
+    # pass 1: validation blocks (same draws as the original two-way split)
     val_blocks = set()
     for class_id, blocks in blocks_by_class.items():
         num_val = max(1, round(len(blocks) * val_fraction))
         for block in rng.sample(sorted(blocks), num_val):
             val_blocks.add((class_id, block))
 
-    write_rows(os.path.join(data_dir, "train.csv"), [row for row in rows if block_of(row) not in val_blocks])
-    write_rows(os.path.join(data_dir, "val.csv"), [row for row in rows if block_of(row) in val_blocks])
+    # pass 2: test blocks, drawn only from blocks not already in val
+    test_blocks = set()
+    for class_id, blocks in blocks_by_class.items():
+        num_test = max(1, round(len(blocks) * test_fraction))
+        available = sorted(b for b in blocks if (class_id, b) not in val_blocks)
+        for block in rng.sample(available, num_test):
+            test_blocks.add((class_id, block))
+
+    train_rows, val_rows, test_rows = [], [], []
+    for row in rows:
+        key = block_of(row)
+        if key in val_blocks:
+            val_rows.append(row)
+        elif key in test_blocks:
+            test_rows.append(row)
+        else:
+            train_rows.append(row)
+
+    # At this point, we've split the dataset with a 70/15/15 ratio for training, validation, and testing respectively.
+    write_rows(os.path.join(data_dir, "train.csv"), train_rows)
+    write_rows(os.path.join(data_dir, "test.csv"), test_rows)
+    write_rows(os.path.join(data_dir, "val.csv"), val_rows)

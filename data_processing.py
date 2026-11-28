@@ -6,15 +6,28 @@ import matplotlib.pyplot as plt
 DATA_DIR = "./data/asl_alphabet"
 
 # check if the dataset exists, download it if it doesn't
-if not os.path.exists(os.path.join(DATA_DIR, "test.csv")):
+# the download_asl_dataset was changest to create train_all.csv and test_official.csv instead of train_all.csv and test.csv
+if not os.path.exists(os.path.join(DATA_DIR, "train_all.csv")):
     project.download_asl_dataset(DATA_DIR)
 
 print("Dataset ready at:", DATA_DIR)
 
-# check if validation split exists, split dataset if it doesn't
+# split train_all.csv into train/test/val (70/15/15) by adjacent blocks if val.csv is missing
 if not os.path.exists(os.path.join(DATA_DIR, "val.csv")):
     project.split_dataset(DATA_DIR)
 print("Done")
+
+# check the splits: sizes, class counts, and no block shared between splits
+splits = {s: project.read_rows(os.path.join(DATA_DIR, f"{s}.csv")) for s in ["train", "val", "test"]}
+blocks = {s: {project.block_of(r) for r in rs} for s, rs in splits.items()}
+
+for s, rs in splits.items():
+    print(f"{s}: {len(rs):,} images, {len({r['ClassId'] for r in rs})} classes")
+
+assert not blocks["train"] & blocks["val"], "train/val share blocks"
+assert not blocks["train"] & blocks["test"], "train/test share blocks"
+assert not blocks["val"] & blocks["test"], "val/test share blocks"
+print("No overlap between splits")
 
 # check that the splits are correct
 # train_rows = project.read_rows(os.path.join(DATA_DIR, "train.csv"))
