@@ -20,3 +20,10 @@ from .transforms import (
     IMAGENET_MEAN,
     IMAGENET_STD,
 )
+from .resnet import (
+    ARCHITECTURE_NAME,
+    build_resnet18,
+    freeze_backbone,
+    set_batchnorm_eval,
+    unfreeze_all,
+)
