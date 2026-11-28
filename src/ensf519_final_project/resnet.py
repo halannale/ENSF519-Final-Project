@@ -36,5 +36,5 @@ def unfreeze_all(model: nn.Module) -> None:
 def set_batchnorm_eval(model: nn.Module) -> None:
     """Switch every BatchNorm layer to eval mode, so its running mean and variance stay fixed."""
     for module in model.modules():
-        if isinstance(module, nn.modules.batchnorm._BatchNorm):
+        if isinstance(module, (nn.BatchNorm1d, nn.BatchNorm2d, nn.BatchNorm3d)):
             module.eval()

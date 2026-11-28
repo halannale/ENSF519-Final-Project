@@ -49,33 +49,45 @@ def load_runs(results_root: Path) -> list[ModelRun]:
     for folder in sorted(p for p in results_root.iterdir() if (p / asl.RESULTS_FILE).is_file()):
         history_path = folder / asl.HISTORY_FILE
         predictions_path = folder / asl.PREDICTIONS_FILE
-        runs.append(ModelRun(
-            name=folder.name,
-            folder=folder,
-            summary=asl.read_json(folder / asl.RESULTS_FILE),
-            history=asl.read_history(folder) if history_path.is_file() else None,
-            predictions=asl.read_json(predictions_path) if predictions_path.is_file() else None,
-        ))
+        runs.append(
+            ModelRun(
+                name=folder.name,
+                folder=folder,
+                summary=asl.read_json(folder / asl.RESULTS_FILE),
+                history=asl.read_history(folder) if history_path.is_file() else None,
+                predictions=asl.read_json(predictions_path) if predictions_path.is_file() else None,
+            )
+        )
     return runs
 
 
-def format_optional(value: Any, spec: str) -> str:
-    """Format `value` with `spec`, or return an en dash if it is missing."""
-    return "–" if value is None else format(value, spec)
+MISSING_CELL = "n/a"
+
+
+def format_optional(value: object, spec: str) -> str:
+    """Format `value` with `spec`, or return MISSING_CELL if it is None."""
+    return MISSING_CELL if value is None else format(value, spec)
 
 
 def comparison_table(runs: list[ModelRun]) -> str:
     """Return a Markdown table with one row per model."""
     extra_splits = sorted({s for r in runs for s in r.summary.get("extra_splits", {})})
-    header = ["Model", "Description", "Parameters", "Training time (min)", "Test accuracy", "Test macro F1",
-              "Forward pass (images/s)"] + [f"{s} accuracy" for s in extra_splits]
+    header = [
+        "Model",
+        "Description",
+        "Parameters",
+        "Training time (min)",
+        "Test accuracy",
+        "Test macro F1",
+        "Forward pass (images/s)",
+    ] + [f"{s} accuracy" for s in extra_splits]
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     for run in runs:
         summary = run.summary
         test = summary.get("test", {})
         cells = [
             run.name,
-            summary.get("model", "–"),
+            summary.get("model", MISSING_CELL),
             format_optional(summary.get("total_parameters"), ","),
             format_optional(summary.get("training_minutes"), ".1f"),
             format_optional(test.get("accuracy"), ".4f"),
@@ -157,6 +169,7 @@ def plot_confusion_matrices(runs: list[ModelRun], path: Path) -> None:
 
 
 def main() -> None:
+    """Write the comparison table and figures for every model under --results-root."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results-root", type=Path, default=Path("results"))
     args = parser.parse_args()

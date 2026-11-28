@@ -58,6 +58,7 @@ def count_parameters(model: nn.Module, *, trainable_only: bool = False) -> int:
 def train_one_epoch(
     model: nn.Module,
     loader: DataLoader[tuple[torch.Tensor, int]],
+    *,
     optimizer: Optimizer,
     scheduler: LRScheduler | None,
     device: torch.device,
@@ -76,8 +77,8 @@ def train_one_epoch(
     num_correct = 0
     num_images = 0
     step_losses: list[float] = []
-    for images, labels in loader:
-        images, labels = images.to(device), labels.to(device)
+    for batch_images, batch_labels in loader:
+        images, labels = batch_images.to(device), batch_labels.to(device)
         logits = model(images)
         loss = F.cross_entropy(logits, labels)
 
@@ -104,8 +105,8 @@ def evaluate(model: nn.Module, loader: DataLoader[tuple[torch.Tensor, int]], dev
     loss_sum = 0.0
     all_predictions: list[torch.Tensor] = []
     all_labels: list[torch.Tensor] = []
-    for images, labels in loader:
-        images, labels = images.to(device), labels.to(device)
+    for batch_images, batch_labels in loader:
+        images, labels = batch_images.to(device), batch_labels.to(device)
         logits = model(images)
         loss_sum += F.cross_entropy(logits, labels, reduction="sum").item()
         all_predictions.append(logits.argmax(dim=1).cpu())

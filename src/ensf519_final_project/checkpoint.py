@@ -52,6 +52,7 @@ class BestCheckpoint:
     """Saves the model whenever its validation loss is lower than every earlier epoch's."""
 
     def __init__(self, info: CheckpointInfo, path: Path) -> None:
+        """Track the best epoch of a run whose checkpoints are written to `path`."""
         self.info = info
         self.path = path
         self.val_loss = float("inf")

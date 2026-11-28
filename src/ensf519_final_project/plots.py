@@ -16,8 +16,10 @@ CONFUSION_FIGSIZE_IN = (9.0, 8.0)
 GRID_ALPHA = 0.25
 
 
-def plot_history(records: Sequence[EpochRecord], path: Path, title: str, stage_start_epochs: Sequence[int] = ()) -> None:
-    """Save train/val loss and accuracy per epoch, with a dashed line before each epoch in `stage_start_epochs`."""
+def plot_history(
+    records: Sequence[EpochRecord], path: Path, title: str, stage_start_epochs: Sequence[int] = ()
+) -> None:
+    """Save train/val loss and accuracy per epoch, with a dashed line before each `stage_start_epochs` epoch."""
     epochs = [r.epoch for r in records]
     figure = Figure(figsize=CURVES_FIGSIZE_IN)
     loss_axis, accuracy_axis = figure.subplots(1, 2)

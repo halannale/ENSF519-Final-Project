@@ -44,9 +44,14 @@ class StageConfig:
 
 
 def parse_args() -> argparse.Namespace:
+    """Return the command-line settings."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--data-dir", type=Path, default=Path("data/asl_alphabet"),
-                        help="folder containing train.csv, val.csv, and test.csv")
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=Path("data/asl_alphabet"),
+        help="folder containing train.csv, val.csv, and test.csv",
+    )
     parser.add_argument("--checkpoint", type=Path, default=Path("checkpoints/resnet18_best.pt"))
     parser.add_argument("--results-dir", type=Path, default=Path("results/resnet18"))
     parser.add_argument("--image-size-px", type=int, default=224, help="square input size in pixels")
@@ -57,8 +62,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--finetune-lr", type=float, default=1e-4)
     parser.add_argument("--weight-decay", type=float, default=1e-4)
     parser.add_argument("--seed", type=int, default=519)
-    parser.add_argument("--extra-eval-splits", nargs="*", default=["test_official"],
-                        help="other {name}.csv files in --data-dir to evaluate after test, if they exist")
+    parser.add_argument(
+        "--extra-eval-splits",
+        nargs="*",
+        default=["test_official"],
+        help="other {name}.csv files in --data-dir to evaluate after test, if they exist",
+    )
     parser.add_argument("--eval-only", action="store_true", help="evaluate --checkpoint on test without training")
     parser.add_argument("--no-pretrained", action="store_true", help="start from random weights instead of ImageNet")
     return parser.parse_args()
@@ -69,8 +78,10 @@ def check_inputs(args: argparse.Namespace) -> None:
     needed = ("test",) if args.eval_only else REQUIRED_TRAINING_SPLITS
     missing = [s for s in needed if not (args.data_dir / f"{s}.csv").is_file()]
     if missing:
-        raise SystemExit(f"Missing {', '.join(f'{s}.csv' for s in missing)} in {args.data_dir}. "
-                         "Run `python data_processing.py` first.")
+        raise SystemExit(
+            f"Missing {', '.join(f'{s}.csv' for s in missing)} in {args.data_dir}. "
+            "Run `python data_processing.py` first."
+        )
     if not args.eval_only and args.head_epochs + args.finetune_epochs < 1:
         raise SystemExit("--head-epochs plus --finetune-epochs must be at least 1.")
     if args.eval_only and not args.checkpoint.is_file():
@@ -80,6 +91,7 @@ def check_inputs(args: argparse.Namespace) -> None:
 def train_stage(
     model: torch.nn.Module,
     config: StageConfig,
+    *,
     loaders: tuple[DataLoader[Any], DataLoader[Any]],
     device: torch.device,
     weight_decay: float,
@@ -97,13 +109,22 @@ def train_stage(
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=config.epochs * len(train_loader))
     after_train_mode = asl.set_batchnorm_eval if config.freeze_backbone else None
 
-    print(f"\n=== Stage {config.stage.value}: {config.epochs} epochs, lr {config.learning_rate}, "
-          f"{asl.count_parameters(model, trainable_only=True):,} trainable parameters")
+    print(
+        f"\n=== Stage {config.stage.value}: {config.epochs} epochs, lr {config.learning_rate}, "
+        f"{asl.count_parameters(model, trainable_only=True):,} trainable parameters"
+    )
     records: list[asl.EpochRecord] = []
     step_losses: list[float] = []
     for epoch in range(first_epoch, first_epoch + config.epochs):
         start_s = time.perf_counter()
-        train = asl.train_one_epoch(model, train_loader, optimizer, scheduler, device, after_train_mode)
+        train = asl.train_one_epoch(
+            model,
+            train_loader,
+            optimizer=optimizer,
+            scheduler=scheduler,
+            device=device,
+            after_train_mode=after_train_mode,
+        )
         val = asl.evaluate(model, val_loader, device)
         record = asl.EpochRecord(
             epoch=epoch,
@@ -117,19 +138,22 @@ def train_stage(
         records.append(record)
         step_losses.extend(train.step_losses)
         saved = best.update(model, epoch, val.mean_loss, val.accuracy)
-        print(f"epoch {epoch:2d} [{config.stage.value:8s}] train loss {train.mean_loss:.4f} "
-              f"acc {train.accuracy_on_augmented:.4f} | val loss {val.mean_loss:.4f} acc {val.accuracy:.4f} | "
-              f"{record.duration_s:.0f}s" + ("  <- best, saved" if saved else ""))
+        print(
+            f"epoch {epoch:2d} [{config.stage.value:8s}] train loss {train.mean_loss:.4f} "
+            f"acc {train.accuracy_on_augmented:.4f} | val loss {val.mean_loss:.4f} acc {val.accuracy:.4f} | "
+            f"{record.duration_s:.0f}s" + ("  <- best, saved" if saved else "")
+        )
     return records, step_losses
 
 
-def train(model: torch.nn.Module, args: argparse.Namespace, device: torch.device,
-          info: asl.CheckpointInfo) -> dict[str, Any]:
+def train(
+    model: torch.nn.Module, args: argparse.Namespace, device: torch.device, info: asl.CheckpointInfo
+) -> dict[str, Any]:
     """Run both stages, write history and curves, and return the training summary."""
-    train_loader = asl.get_loader(str(args.data_dir), "train", args.batch_size,
-                                  asl.get_train_transform(args.image_size_px))
-    val_loader = asl.get_loader(str(args.data_dir), "val", args.batch_size,
-                                asl.get_eval_transform(args.image_size_px))
+    train_loader = asl.get_loader(
+        str(args.data_dir), "train", args.batch_size, asl.get_train_transform(args.image_size_px)
+    )
+    val_loader = asl.get_loader(str(args.data_dir), "val", args.batch_size, asl.get_eval_transform(args.image_size_px))
     print(f"Train {len(train_loader.dataset):,} images, val {len(val_loader.dataset):,} images")
 
     stages = [
@@ -146,8 +170,15 @@ def train(model: torch.nn.Module, args: argparse.Namespace, device: torch.device
         if config.epochs == 0:
             continue
         stage_start_epochs.append(len(records) + 1)
-        stage_records, stage_losses = train_stage(model, config, (train_loader, val_loader), device,
-                                                  args.weight_decay, len(records) + 1, best)
+        stage_records, stage_losses = train_stage(
+            model,
+            config,
+            loaders=(train_loader, val_loader),
+            device=device,
+            weight_decay=args.weight_decay,
+            first_epoch=len(records) + 1,
+            best=best,
+        )
         if config.stage is Stage.HEAD:
             head_trainable = asl.count_parameters(model, trainable_only=True)
         records.extend(stage_records)
@@ -155,10 +186,13 @@ def train(model: torch.nn.Module, args: argparse.Namespace, device: torch.device
     training_minutes = (time.perf_counter() - start_s) / 60
 
     asl.write_history(records, step_losses, args.results_dir)
-    asl.plot_history(records, args.results_dir / "curves.png", "ResNet-18: head only, then full fine-tuning",
-                     stage_start_epochs[1:])
-    print(f"\nTraining took {training_minutes:.1f} min; best epoch {best.epoch} "
-          f"(val loss {best.val_loss:.4f}, val acc {best.val_accuracy:.4f})")
+    asl.plot_history(
+        records, args.results_dir / "curves.png", "ResNet-18: head only, then full fine-tuning", stage_start_epochs[1:]
+    )
+    print(
+        f"\nTraining took {training_minutes:.1f} min; best epoch {best.epoch} "
+        f"(val loss {best.val_loss:.4f}, val acc {best.val_accuracy:.4f})"
+    )
     return {
         "training_minutes": training_minutes,
         "head_stage_trainable_parameters": head_trainable,
@@ -176,13 +210,21 @@ def evaluate_splits(model: torch.nn.Module, args: argparse.Namespace, device: to
     metrics = asl.classification_metrics(test.labels, test.predictions, class_names)
     confused = asl.most_confused_pairs(test.labels, test.predictions, class_names)
     asl.write_test_predictions(test.labels, test.predictions, class_names, args.results_dir)
-    asl.plot_confusion_matrix(test.labels, test.predictions, class_names,
-                              args.results_dir / "confusion_matrix.png",
-                              f"ResNet-18 test confusion matrix (accuracy {metrics['accuracy']:.3f})")
-    print(f"\nTest: accuracy {metrics['accuracy']:.4f}, macro F1 {metrics['macro_f1']:.4f}, "
-          f"loss {test.mean_loss:.4f} ({len(test.labels):,} images)")
-    print("Most confused (true -> predicted):",
-          ", ".join(f"{p['true']}->{p['predicted']} ({p['count']})" for p in confused) or "none")
+    asl.plot_confusion_matrix(
+        test.labels,
+        test.predictions,
+        class_names,
+        args.results_dir / "confusion_matrix.png",
+        f"ResNet-18 test confusion matrix (accuracy {metrics['accuracy']:.3f})",
+    )
+    print(
+        f"\nTest: accuracy {metrics['accuracy']:.4f}, macro F1 {metrics['macro_f1']:.4f}, "
+        f"loss {test.mean_loss:.4f} ({len(test.labels):,} images)"
+    )
+    print(
+        "Most confused (true -> predicted):",
+        ", ".join(f"{p['true']}->{p['predicted']} ({p['count']})" for p in confused) or "none",
+    )
 
     extra: dict[str, Any] = {}
     for split in args.extra_eval_splits:
@@ -204,6 +246,7 @@ def evaluate_splits(model: torch.nn.Module, args: argparse.Namespace, device: to
 
 
 def main() -> None:
+    """Train (unless --eval-only), evaluate the best checkpoint, and write results.json."""
     args = parse_args()
     check_inputs(args)
     asl.seed_everything(args.seed)
@@ -218,12 +261,16 @@ def main() -> None:
     if args.eval_only:
         summary = asl.read_json(results_path) if results_path.is_file() else {}
     else:
-        asl.write_json({k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
-                       args.results_dir / asl.CONFIG_FILE)
+        asl.write_json(
+            {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}, args.results_dir / asl.CONFIG_FILE
+        )
         description = RANDOM_INIT_DESCRIPTION if args.no_pretrained else PRETRAINED_DESCRIPTION
-        summary = {"model": description, "architecture": info.architecture,
-                   "total_parameters": asl.count_parameters(model),
-                   **train(model, args, device, info)}
+        summary = {
+            "model": description,
+            "architecture": info.architecture,
+            "total_parameters": asl.count_parameters(model),
+            **train(model, args, device, info),
+        }
 
     checkpoint_epoch = asl.load_checkpoint(model, info, args.checkpoint, device)
     summary.update(evaluate_splits(model, args, device), checkpoint_epoch=checkpoint_epoch, environment=environment)
