@@ -30,6 +30,19 @@ def main():
     assert not blocks["val"] & blocks["test"], "val/test share blocks"
     print("No overlap between splits")
 
+    # check the transforms and loaders: batch shapes, normalization, and model output
+    train_loader = project.get_loader(DATA_DIR, "train", 64, project.get_train_transform(128))
+    val_loader = project.get_loader(DATA_DIR, "val", 64, project.get_eval_transform(128))
+
+    for name, loader in [("train", train_loader), ("val", val_loader)]:
+        images, labels = next(iter(loader))
+        print(name, images.shape, labels.shape, images.dtype)
+        print("  mean:", images.mean().item(), "std:", images.std().item())
+        print("  min/max:", images.min().item(), images.max().item())
+
+    model = project.ScratchCNN()
+    print(model(images).shape)
+
     # check that the splits are correct
     # train_rows = project.read_rows(os.path.join(DATA_DIR, "train.csv"))
     # val_rows = project.read_rows(os.path.join(DATA_DIR, "val.csv"))
