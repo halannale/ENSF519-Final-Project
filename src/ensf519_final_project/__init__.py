@@ -11,3 +11,5 @@ from .utils import (
     block_of,
     write_rows,
 )
+
+from .model import ScratchCNN
