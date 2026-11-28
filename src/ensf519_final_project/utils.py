@@ -37,10 +37,8 @@ def _sort_key(filename):
 def download_asl_dataset(data_dir):
     """Download Kaggle ASL Alphabet dataset."""
 
-    os.makedirs(data_dir, exist_ok=True)
-
     # create train_all.csv
-    path = kagglehub.dataset_download("grassknoted/asl-alphabet")
+    path = kagglehub.dataset_download("grassknoted/asl-alphabet", output_dir=data_dir)
     print("Path to dataset files:", path)
 
     nested_train = os.path.join(path, "asl_alphabet_train", "asl_alphabet_train")
@@ -84,7 +82,7 @@ def download_asl_dataset(data_dir):
                     "Path": rel_path,
                 })
         if test_rows:
-            write_rows(os.path.join(data_dir, "official_test.csv"), test_rows)
+            write_rows(os.path.join(data_dir, "test.csv"), test_rows)
     print("Saved to", data_dir)
 
 def block_of(row, block_size=150):
