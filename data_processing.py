@@ -5,61 +5,65 @@ import matplotlib.pyplot as plt
 
 DATA_DIR = "./data/asl_alphabet"
 
-# check if the dataset exists, download it if it doesn't
-# the download_asl_dataset was changest to create train_all.csv and test_official.csv instead of train_all.csv and test.csv
-if not os.path.exists(os.path.join(DATA_DIR, "train_all.csv")):
-    project.download_asl_dataset(DATA_DIR)
+def main():
+    # check if the dataset exists, download it if it doesn't
+    # the download_asl_dataset was changest to create train_all.csv and test_official.csv instead of train_all.csv and test.csv
+    if not os.path.exists(os.path.join(DATA_DIR, "train_all.csv")):
+        project.download_asl_dataset(DATA_DIR)
 
-print("Dataset ready at:", DATA_DIR)
+    print("Dataset ready at:", DATA_DIR)
 
-# split train_all.csv into train/test/val (70/15/15) by adjacent blocks if val.csv is missing
-if not os.path.exists(os.path.join(DATA_DIR, "val.csv")):
-    project.split_dataset(DATA_DIR)
-print("Done")
+    # split train_all.csv into train/test/val (70/15/15) by adjacent blocks if val.csv is missing
+    if not os.path.exists(os.path.join(DATA_DIR, "val.csv")):
+        project.split_dataset(DATA_DIR)
+    print("Done")
 
-# check the splits: sizes, class counts, and no block shared between splits
-splits = {s: project.read_rows(os.path.join(DATA_DIR, f"{s}.csv")) for s in ["train", "val", "test"]}
-blocks = {s: {project.block_of(r) for r in rs} for s, rs in splits.items()}
+    # check the splits: sizes, class counts, and no block shared between splits
+    splits = {s: project.read_rows(os.path.join(DATA_DIR, f"{s}.csv")) for s in ["train", "val", "test"]}
+    blocks = {s: {project.block_of(r) for r in rs} for s, rs in splits.items()}
 
-for s, rs in splits.items():
-    print(f"{s}: {len(rs):,} images, {len({r['ClassId'] for r in rs})} classes")
+    for s, rs in splits.items():
+        print(f"{s}: {len(rs):,} images, {len({r['ClassId'] for r in rs})} classes")
 
-assert not blocks["train"] & blocks["val"], "train/val share blocks"
-assert not blocks["train"] & blocks["test"], "train/test share blocks"
-assert not blocks["val"] & blocks["test"], "val/test share blocks"
-print("No overlap between splits")
+    assert not blocks["train"] & blocks["val"], "train/val share blocks"
+    assert not blocks["train"] & blocks["test"], "train/test share blocks"
+    assert not blocks["val"] & blocks["test"], "val/test share blocks"
+    print("No overlap between splits")
 
-# check that the splits are correct
-# train_rows = project.read_rows(os.path.join(DATA_DIR, "train.csv"))
-# val_rows = project.read_rows(os.path.join(DATA_DIR, "val.csv"))
+    # check that the splits are correct
+    # train_rows = project.read_rows(os.path.join(DATA_DIR, "train.csv"))
+    # val_rows = project.read_rows(os.path.join(DATA_DIR, "val.csv"))
 
-# train_all_rows = project.read_rows(os.path.join(DATA_DIR, "train_all.csv"))
-# train_tracks = {project.block_of(row) for row in train_rows}
-# val_tracks = {project.block_of(row) for row in val_rows}
-# for split, rows, tracks in [("train", train_rows, train_tracks), ("val", val_rows, val_tracks)]:
-#     num_classes = len({row["ClassId"] for row in rows})
-#     print(f"{split}: {len(rows):,} images ({len(rows) / len(train_all_rows):.1%}), "
-#           f"{len(tracks)} tracks, {num_classes} classes")
-# print("Tracks in both sets:", len(train_tracks & val_tracks))
+    # train_all_rows = project.read_rows(os.path.join(DATA_DIR, "train_all.csv"))
+    # train_tracks = {project.block_of(row) for row in train_rows}
+    # val_tracks = {project.block_of(row) for row in val_rows}
+    # for split, rows, tracks in [("train", train_rows, train_tracks), ("val", val_rows, val_tracks)]:
+    #     num_classes = len({row["ClassId"] for row in rows})
+    #     print(f"{split}: {len(rows):,} images ({len(rows) / len(train_all_rows):.1%}), "
+    #           f"{len(tracks)} tracks, {num_classes} classes")
+    # print("Tracks in both sets:", len(train_tracks & val_tracks))
 
-# Check ASLDataset on the validation set, without a transform
-# dataset = project.ASLDataset(DATA_DIR, "val")
-# print("Validation images:", len(dataset))
-# assert len(dataset) == len(val_rows), "len(dataset) should be the number of rows in val.csv"
+    # Check ASLDataset on the validation set, without a transform
+    # dataset = project.ASLDataset(DATA_DIR, "val")
+    # print("Validation images:", len(dataset))
+    # assert len(dataset) == len(val_rows), "len(dataset) should be the number of rows in val.csv"
 
-# image, label = dataset[0]
-# print("First image:", image, "label:", label)
-# assert isinstance(image, Image.Image) and image.mode == "RGB", "without a transform, the image should be an RGB PIL image"
-# assert isinstance(label, int) and label == int(val_rows[0]["ClassId"]), "label should be the ClassId of the row, as an int"
-# print("ASLDataset passed the check")
+    # image, label = dataset[0]
+    # print("First image:", image, "label:", label)
+    # assert isinstance(image, Image.Image) and image.mode == "RGB", "without a transform, the image should be an RGB PIL image"
+    # assert isinstance(label, int) and label == int(val_rows[0]["ClassId"]), "label should be the ClassId of the row, as an int"
+    # print("ASLDataset passed the check")
 
-# show some images
-# letter_O = [row for row in train_all_rows if row["ClassName"] == "O" and project.block_of(row, block_size=150)[1] == 0]
+    # show some images
+    # letter_O = [row for row in train_all_rows if row["ClassName"] == "O" and project.block_of(row, block_size=150)[1] == 0]
 
-# fig, axes = plt.subplots(1, 10, figsize=(14, 2))
-# for ax, row in zip(axes, letter_O[::3]):
-#     image = Image.open(os.path.join(DATA_DIR, row["Path"]))
-#     ax.imshow(image)
-#     ax.set_title(f"{image.width} x {image.height}", fontsize=8)
-#     ax.axis("off")
-# plt.show()
+    # fig, axes = plt.subplots(1, 10, figsize=(14, 2))
+    # for ax, row in zip(axes, letter_O[::3]):
+    #     image = Image.open(os.path.join(DATA_DIR, row["Path"]))
+    #     ax.imshow(image)
+    #     ax.set_title(f"{image.width} x {image.height}", fontsize=8)
+    #     ax.axis("off")
+    # plt.show()
+
+if __name__ == "__main__":
+    main()
