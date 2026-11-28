@@ -4,6 +4,7 @@ import kagglehub
 import os
 import csv
 import re
+import random
 
 
 # kaggle asl alphabet dataset
@@ -85,3 +86,37 @@ def download_asl_dataset(data_dir):
         if test_rows:
             write_rows(os.path.join(data_dir, "official_test.csv"), test_rows)
     print("Saved to", data_dir)
+
+def block_of(row, block_size=150):
+    """Return (ClassId, block number) of an image.
+
+    Groups consecutive burst frames into adjacent blocks so near-identical
+    images stay in the same split, prevents data leakage.
+    """
+    image_name = os.path.splitext(os.path.basename(row["Path"]))[0]  # e.g. "A125"
+    image_num = int(image_name[len(row["ClassName"]):])              # e.g. 125
+    return row["ClassId"], (image_num - 1) // block_size
+
+def split_dataset(data_dir, val_fraction=0.15, test_fraction=0.15, seed=519):
+    """Split train_all.csv into train.csv, val.csv by adjacent blocks.
+
+    Because the Kaggle ASL images are sequential burst frames,
+    each class is divided into adjacent blocks before assigning splits so
+    near-identical images don't leak between train, val, and test.
+    """
+    rows = read_rows(os.path.join(data_dir, "train_all.csv"))
+
+    blocks_by_class = {}
+    for row in rows:
+        class_id, track = block_of(row)
+        blocks_by_class.setdefault(class_id, set()).add(track)
+
+    rng = random.Random(seed)
+    val_blocks = set()
+    for class_id, blocks in blocks_by_class.items():
+        num_val = max(1, round(len(blocks) * val_fraction))
+        for block in rng.sample(sorted(blocks), num_val):
+            val_blocks.add((class_id, block))
+
+    write_rows(os.path.join(data_dir, "train.csv"), [row for row in rows if block_of(row) not in val_blocks])
+    write_rows(os.path.join(data_dir, "val.csv"), [row for row in rows if block_of(row) in val_blocks])
