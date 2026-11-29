@@ -2,6 +2,7 @@ import src.ensf519_final_project as project
 import os
 from PIL import Image
 import matplotlib.pyplot as plt
+import torch
 
 DATA_DIR = "./data/asl_alphabet"
 
@@ -61,7 +62,6 @@ def main():
     # show augmented versions of training images (undoes the normalization so they display correctly)
     # before/after: original image in the first column, augmented versions after it
     if SHOW_AUGMENTATIONS:
-        import torch
         mean = torch.tensor(project.IMAGENET_MEAN).view(3, 1, 1)
         std = torch.tensor(project.IMAGENET_STD).view(3, 1, 1)
 
