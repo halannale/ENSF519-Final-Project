@@ -47,6 +47,17 @@ def main():
     model = project.ScratchCNN()
     print("Model output shape:", tuple(model(images).shape))  # expect (64, 24)
 
+    # check that the initial loss is as expected before training
+    model.eval()
+
+    with torch.no_grad():
+        images, labels = next(iter(train_loader))
+        images, labels = images.to(DEVICE), labels.to(DEVICE)
+        logits = model(images)
+        init_loss = F.cross_entropy(logits, labels).item()
+    
+    print(f"Initial loss: {init_loss:.4f}") # expect -ln(1/C) = -ln(1/24) = 3.1781
+
     # show augmented versions of training images (undoes the normalization so they display correctly)
     # before/after: original image in the first column, augmented versions after it
     if SHOW_AUGMENTATIONS:
