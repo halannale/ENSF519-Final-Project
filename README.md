@@ -134,11 +134,10 @@ and comparison files listed in `.pre-commit-config.yaml`.
 
 ## Use of AI tools
 
-Hashir used Claude (Anthropic) to write the ResNet-18 and comparison code (`train_resnet.py`,
-`compare_models.py`, and `resnet.py`, `training.py`, `metrics.py`, `plots.py`, `checkpoint.py`,
-`run_artifacts.py`), the tooling setup, and this README. Hashir chose the model and the training
-plan with the group, ran the training, and checked the results. Commits written with Claude carry
-a `Co-Authored-By: Claude` line.
+Hashir used Claude (Anthropic) to help write the ResNet-18 and comparison code (`train_resnet.py`,
+`compare_models.py`), and it refined,linted and fixed  `training.py`, `metrics.py`, `plots.py`, `checkpoint.py`,
+`run_artifacts.py the tooling setup. I chose the model and the training
+plan with the group, ran the training, and checked the results.
 
 ## Authors
 
