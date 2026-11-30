@@ -5,8 +5,10 @@ import torch.nn.functional as F
 import matplotlib.pyplot as plt
 
 DATA_DIR = "./data/asl_alphabet"
+SEED = 519
 
 def main():
+    torch.manual_seed(SEED)
     if torch.cuda.is_available():
         DEVICE = torch.device("cuda")
     elif torch.backends.mps.is_available():
