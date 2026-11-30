@@ -29,7 +29,6 @@ def main():
     assert not blocks["train"] & blocks["val"], "train/val share blocks"
     assert not blocks["train"] & blocks["test"], "train/test share blocks"
     assert not blocks["val"] & blocks["test"], "val/test share blocks"
-    print("No overlap between splits")
 
     # check the transforms and loaders: batch shapes, normalization, and model output
     train_loader = project.get_loader(DATA_DIR, "train", 64, project.get_train_transform(128))
@@ -40,20 +39,6 @@ def main():
         print(f"{name}: images {tuple(images.shape)}, labels {tuple(labels.shape)}, dtype {images.dtype}")
         print(f"  mean: {images.mean().item():.3f}, std: {images.std().item():.3f}, "
               f"min/max: {images.min().item():.2f}/{images.max().item():.2f}")
-
-    model = project.ScratchCNN()
-    print("Model output shape:", tuple(model(images).shape))  # expect (64, 24)
-
-    # check that the initial loss is as expected before training
-    model.eval()
-
-    with torch.no_grad():
-        images, labels = next(iter(train_loader))
-        images, labels = images.to(DEVICE), labels.to(DEVICE)
-        logits = model(images)
-        init_loss = F.cross_entropy(logits, labels).item()
-    
-    print(f"Initial loss: {init_loss:.4f}") # expect -ln(1/C) = -ln(1/24) = 3.1781
 
     # check that the splits are correct
     # train_rows = project.read_rows(os.path.join(DATA_DIR, "train.csv"))
