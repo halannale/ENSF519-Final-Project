@@ -2,7 +2,6 @@ import src.ensf519_final_project as project
 import os
 from PIL import Image
 import matplotlib.pyplot as plt
-import torch
 
 DATA_DIR = "./data/asl_alphabet"
 
