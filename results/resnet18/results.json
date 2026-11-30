@@ -1,0 +1,99 @@
+{
+  "model": "ResNet-18, ImageNet-pretrained, fine-tuned",
+  "architecture": "resnet18",
+  "total_parameters": 11188824,
+  "training_minutes": 18.955442688333278,
+  "head_stage_trainable_parameters": 12312,
+  "best_epoch": 6,
+  "best_val_loss": 0.015538380336046233,
+  "best_val_accuracy": 0.9948148148148148,
+  "test": {
+    "loss": 0.014523377897741394,
+    "num_images": 10800,
+    "accuracy": 0.9944444444444445,
+    "macro_f1": 0.9944503814962391,
+    "per_class_f1": {
+      "A": 0.9988901220865705,
+      "B": 0.9988901220865705,
+      "C": 1.0,
+      "D": 1.0,
+      "E": 0.9857612267250822,
+      "F": 1.0,
+      "G": 1.0,
+      "H": 0.9922822491730982,
+      "I": 0.98989898989899,
+      "K": 1.0,
+      "L": 1.0,
+      "M": 0.9823788546255506,
+      "N": 0.9820627802690582,
+      "O": 1.0,
+      "P": 0.9910313901345291,
+      "Q": 0.9988901220865705,
+      "R": 1.0,
+      "S": 0.98989898989899,
+      "T": 1.0,
+      "U": 0.9876265466816648,
+      "V": 0.9814612868047983,
+      "W": 0.9921612541993281,
+      "X": 0.995575221238938,
+      "Y": 1.0
+    },
+    "most_confused": [
+      {
+        "true": "N",
+        "predicted": "M",
+        "count": 12
+      },
+      {
+        "true": "U",
+        "predicted": "V",
+        "count": 10
+      },
+      {
+        "true": "I",
+        "predicted": "E",
+        "count": 9
+      },
+      {
+        "true": "P",
+        "predicted": "H",
+        "count": 7
+      },
+      {
+        "true": "W",
+        "predicted": "V",
+        "count": 7
+      },
+      {
+        "true": "S",
+        "predicted": "E",
+        "count": 4
+      },
+      {
+        "true": "S",
+        "predicted": "X",
+        "count": 4
+      },
+      {
+        "true": "M",
+        "predicted": "N",
+        "count": 4
+      }
+    ]
+  },
+  "extra_splits": {
+    "test_official": {
+      "accuracy": 1.0,
+      "num_images": 24
+    }
+  },
+  "forward_pass_images_per_second": 3974.2579860229766,
+  "forward_pass_batch_size": 64,
+  "checkpoint_epoch": 6,
+  "environment": {
+    "python": "3.12.15",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "device": "NVIDIA GeForce RTX 5070"
+  }
+}
