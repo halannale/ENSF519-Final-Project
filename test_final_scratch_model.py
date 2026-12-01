@@ -14,7 +14,7 @@ SEED = 519
 
 FINAL_LR = 1e-3 # based on training experiments
 FINAL_BATCHSIZE = 32 # based on training experiments
-BEST_CHECKPOINT = "checkpoints/bs_scratch_cnn_bs32.pt"
+BEST_CHECKPOINT = "output/checkpoints/bs_scratch_cnn_bs32.pt"
 
 def main():
     torch.manual_seed(SEED)
@@ -45,7 +45,7 @@ def main():
     cm_display = metrics.ConfusionMatrixDisplay(confusion_matrix = confusion_matrix, display_labels=project.STATIC_LETTERS)
     ax.set_title("Confusion Matrix for Best Checkpoint")
     cm_display.plot(ax=ax)
-    plt.savefig("assets/scratch_cnn_confusion_matrix.png")
+    plt.savefig("results/scratch_cnn_confusion_matrix.png")
     plt.show()
 
     fig, axes = plt.subplots(1, 10, figsize=(14, 2))
@@ -63,7 +63,7 @@ def main():
         axes[i].set_title(f"{true_lbl} / {pred_lbl}")
 
     plt.tight_layout()
-    plt.savefig("assets/scratch_cnn_samples.png")
+    plt.savefig("results/scratch_cnn_samples.png")
     plt.show()
 
 if __name__ == "__main__":

@@ -70,7 +70,7 @@ def main():
     plt.title("Baseline ScratchCNN training loss")
     plt.legend()
     plt.tight_layout()
-    plt.savefig("assets/baseline_loss_curve.png", dpi=150)
+    plt.savefig("results/baseline_loss_curve.png", dpi=150)
     plt.show()
 
     # per-epoch validation curves (only available when val_loader was passed to train_or_load)
@@ -84,7 +84,7 @@ def main():
         ax2.set_xlabel("Epoch")
         ax2.set_ylabel("Validation accuracy")
         plt.tight_layout()
-        plt.savefig("assets/baseline_val_curves.png", dpi=150)
+        plt.savefig("results/baseline_val_curves.png", dpi=150)
         plt.show()
 
 
@@ -138,7 +138,7 @@ def main():
     plt.ylabel("Training loss")
     plt.title("Training loss with different learning rates")
     plt.legend()
-    plt.savefig("assets/lr_training_loss_curves.png")
+    plt.savefig("results/lr_training_loss_curves.png")
     plt.show()
 
     # compare baseline scratchcnn model with different batch sizes
@@ -193,7 +193,7 @@ def main():
     plt.ylabel("Training loss")
     plt.title("Training loss with different batch sizes")
     plt.legend()
-    plt.savefig("assets/bs_training_loss_curves.png")
+    plt.savefig("results/bs_training_loss_curves.png")
     plt.show()
 
 if __name__ == "__main__":

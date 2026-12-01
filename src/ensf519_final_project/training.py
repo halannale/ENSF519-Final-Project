@@ -5,7 +5,7 @@ import torch
 from torch.nn import functional as F
 import os
 
-CHECKPOINT_DIR = "checkpoints"
+CHECKPOINT_DIR = "output/checkpoints"
 
 def train_or_load(name, model, train_loader, device, num_epochs=15, val_loader=None, **train_kwargs):
     """Train the model, and save it or load an existing checkpoint."""
