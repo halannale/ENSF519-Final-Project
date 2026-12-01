@@ -27,12 +27,19 @@ Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 uv sync
 ```
 
-On Windows and Linux, `uv sync` installs the CUDA 13.0 builds of torch and torchvision from the
+On Windows and Linux, `uv sync` installs the CUDA 13.2 builds of torch and torchvision from the
 PyTorch index (see `[tool.uv.sources]` in `pyproject.toml`). These support the RTX 50 series.
 Check the GPU is found with:
 
 ```
 uv run python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+On macOS, `uv sync` installs the standard PyTorch build, and the training scripts use Apple's GPU
+through MPS when no CUDA GPU is present (each run prints `Device: mps`). Check it with:
+
+```
+uv run python -c "import torch; print(torch.backends.mps.is_available())"
 ```
 
 Download the dataset and make the splits (needs a Kaggle account the first time):
@@ -75,6 +82,52 @@ Outputs:
 | `results/resnet18/test_predictions.json` | true and predicted letter of every test image |
 | `results/resnet18/curves.png` | training and validation curves |
 | `results/resnet18/confusion_matrix.png` | normalized test confusion matrix |
+| `checkpoints/resnet18_<run>.pt`, `results/resnet18_<run>/` | the same files for each sweep run, see Hyperparameter sweep |
+| `results/resnet18_sweep.md` | the five sweep runs ranked by validation accuracy |
+
+## Hyperparameter sweep
+
+`sweep_resnet.py` runs five ResNet-18 settings, laid out like the scratch CNN experiment: a
+baseline (batch size 64, fine-tune lr 1e-4), fine-tune lr 1e-3 and 1e-5, and batch size 32 and
+128. Only the fine-tune lr changes; the head lr stays 1e-3. Every run uses 224x224 inputs and the
+same train, val and test split. The runs are ranked by validation accuracy in
+`results/resnet18_sweep.md`.
+
+```
+uv run python sweep_resnet.py                    # train the runs that are not finished yet
+uv run python sweep_resnet.py --only bs32 bs128  # only these runs
+uv run python sweep_resnet.py --retrain          # train every run again
+```
+
+Each run goes through `train_or_load` in `train_resnet.py`. If the run's checkpoint and
+`results.json` already exist, it loads the checkpoint and re-evaluates it instead of training, so
+the sweep can be stopped and started again. Checkpoints are `checkpoints/resnet18_<run>.pt`
+(`resnet18_best.pt` for the baseline) and results are in `results/resnet18_<run>/`.
+
+The baseline was trained by Hashir on an RTX 5070 (about 19 minutes). The other four runs were
+trained by Arsalan on a MacBook Pro M5 Pro with 24 GB of memory (Apple MPS), about 13 minutes each,
+with `train_resnet.py` and a different `--finetune-lr` or `--batch-size` for each run:
+
+```
+for lr in 1e-3 1e-5; do
+  uv run python train_resnet.py --finetune-lr $lr --checkpoint checkpoints/resnet18_lr$lr.pt --results-dir results/resnet18_lr$lr
+done
+for bs in 32 128; do
+  uv run python train_resnet.py --batch-size $bs --checkpoint checkpoints/resnet18_bs$bs.pt --results-dir results/resnet18_bs$bs
+done
+```
+
+`sweep_resnet.py` then loaded all five finished runs and built the table. Running it on a machine
+that has none of the checkpoints trains the missing runs itself. The best run by validation
+accuracy is lr 1e-3, and only its checkpoint is committed in addition to the baseline's:
+
+| Run | Batch size | Fine-tune lr | Best epoch | Val accuracy | Test accuracy |
+|---|---|---|---|---|---|
+| lr1e-3 | 64 | 1e-3 | 7 | 0.9966 | 0.9958 |
+| bs32 | 32 | 1e-4 | 6 | 0.9953 | 0.9955 |
+| baseline | 64 | 1e-4 | 6 | 0.9948 | 0.9944 |
+| bs128 | 128 | 1e-4 | 4 | 0.9926 | 0.9893 |
+| lr1e-5 | 64 | 1e-5 | 7 | 0.9867 | 0.9803 |
 
 ## Comparing models
 
@@ -111,7 +164,8 @@ asl.write_json({"model": "Scratch CNN", "total_parameters": asl.count_parameters
 | File | Contents |
 |---|---|
 | `data_processing.py` | downloads the dataset and writes the split CSVs |
-| `train_resnet.py` | two-stage ResNet-18 training and evaluation |
+| `train_resnet.py` | two-stage ResNet-18 training and evaluation, with `train_or_load` |
+| `sweep_resnet.py` | the five-run learning rate and batch size sweep |
 | `compare_models.py` | comparison table and figures across models |
 | `src/ensf519_final_project/data.py` | dataset download, block split, `ASLDataset`, `get_loader` |
 | `src/ensf519_final_project/transforms.py` | training augmentation and evaluation transforms |
@@ -138,6 +192,9 @@ Hashir used Claude (Anthropic) to help write the ResNet-18 and comparison code (
 `compare_models.py`), and it refined,linted and fixed  `training.py`, `metrics.py`, `plots.py`, `checkpoint.py`,
 `run_artifacts.py the tooling setup. I chose the model and the training
 plan with the group, ran the training, and checked the results.
+
+Arsalan used Claude (Anthropic) to help write `sweep_resnet.py` and the `train_or_load` change in
+`train_resnet.py`. He ran the four sweep runs and checked the results.
 
 ## Authors
 
