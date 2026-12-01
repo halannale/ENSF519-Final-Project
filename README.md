@@ -75,14 +75,14 @@ Outputs:
 
 | Path | Contents |
 |---|---|
-| `checkpoints/resnet18_best.pt` | best weights, with the class list and image size they need |
+| `output/resnet18/resnet18_best.pt` | best weights, with the class list and image size they need |
 | `results/resnet18/config.json` | settings of the run |
 | `results/resnet18/history.json` | loss and accuracy per epoch, and loss per training step |
 | `results/resnet18/results.json` | test accuracy, macro and per-letter F1, most confused letters, speed, environment |
 | `results/resnet18/test_predictions.json` | true and predicted letter of every test image |
 | `results/resnet18/curves.png` | training and validation curves |
 | `results/resnet18/confusion_matrix.png` | normalized test confusion matrix |
-| `checkpoints/resnet18_<run>.pt`, `results/resnet18_<run>/` | the same files for each sweep run, see Hyperparameter sweep |
+| `output/resnet18/resnet18_<run>.pt`, `results/resnet18_<run>/` | the same files for each sweep run, see Hyperparameter sweep |
 | `results/resnet18_sweep.md` | the five sweep runs ranked by validation accuracy |
 
 ## Hyperparameter sweep
@@ -101,7 +101,7 @@ uv run python sweep_resnet.py --retrain          # train every run again
 
 Each run goes through `train_or_load` in `train_resnet.py`. If the run's checkpoint and
 `results.json` already exist, it loads the checkpoint and re-evaluates it instead of training, so
-the sweep can be stopped and started again. Checkpoints are `checkpoints/resnet18_<run>.pt`
+the sweep can be stopped and started again. Checkpoints are `output/resnet18/resnet18_<run>.pt`
 (`resnet18_best.pt` for the baseline) and results are in `results/resnet18_<run>/`.
 
 The baseline was trained by Hashir on an RTX 5070 (about 19 minutes). The other four runs were
@@ -110,10 +110,10 @@ with `train_resnet.py` and a different `--finetune-lr` or `--batch-size` for eac
 
 ```
 for lr in 1e-3 1e-5; do
-  uv run python train_resnet.py --finetune-lr $lr --checkpoint checkpoints/resnet18_lr$lr.pt --results-dir results/resnet18_lr$lr
+  uv run python train_resnet.py --finetune-lr $lr --checkpoint output/resnet18/resnet18_lr$lr.pt --results-dir results/resnet18_lr$lr
 done
 for bs in 32 128; do
-  uv run python train_resnet.py --batch-size $bs --checkpoint checkpoints/resnet18_bs$bs.pt --results-dir results/resnet18_bs$bs
+  uv run python train_resnet.py --batch-size $bs --checkpoint output/resnet18/resnet18_bs$bs.pt --results-dir results/resnet18_bs$bs
 done
 ```
 

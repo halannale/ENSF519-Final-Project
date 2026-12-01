@@ -12,7 +12,7 @@ Run from the repository root after `python data_processing.py`:
     python sweep_resnet.py --retrain          train every run again
     python sweep_resnet.py --head-epochs 1 --finetune-epochs 2    any other train_resnet.py setting
 
-Each run writes to results/<run folder>/ and checkpoints/<run checkpoint>.pt; the summary is
+Each run writes to results/<run folder>/ and output/resnet18/<run checkpoint>.pt; the summary is
 results/resnet18_sweep.md. Run `python compare_models.py` afterwards to add every run to the comparison.
 """
 
@@ -44,7 +44,7 @@ class Run:
     @property
     def checkpoint(self) -> Path:
         """Return the checkpoint path; the baseline keeps the default of train_resnet.py."""
-        return Path("checkpoints") / ("resnet18_best.pt" if self.name == "baseline" else f"resnet18_{self.name}.pt")
+        return Path("output/resnet18") / ("resnet18_best.pt" if self.name == "baseline" else f"resnet18_{self.name}.pt")
 
 
 RUNS = [

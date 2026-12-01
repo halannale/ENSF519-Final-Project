@@ -55,7 +55,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=Path("data/asl_alphabet"),
         help="folder containing train.csv, val.csv, and test.csv",
     )
-    parser.add_argument("--checkpoint", type=Path, default=Path("checkpoints/resnet18_best.pt"))
+    parser.add_argument("--checkpoint", type=Path, default=Path("output/resnet18/resnet18_best.pt"))
     parser.add_argument("--results-dir", type=Path, default=Path("results/resnet18"))
     parser.add_argument("--image-size-px", type=int, default=224, help="square input size in pixels")
     parser.add_argument("--batch-size", type=int, default=64)
