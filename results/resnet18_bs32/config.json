@@ -1,0 +1,18 @@
+{
+  "data_dir": "data/asl_alphabet",
+  "checkpoint": "checkpoints/resnet18_bs32.pt",
+  "results_dir": "results/resnet18_bs32",
+  "image_size_px": 224,
+  "batch_size": 32,
+  "head_epochs": 2,
+  "head_lr": 0.001,
+  "finetune_epochs": 5,
+  "finetune_lr": 0.0001,
+  "weight_decay": 0.0001,
+  "seed": 519,
+  "extra_eval_splits": [
+    "test_official"
+  ],
+  "eval_only": false,
+  "no_pretrained": false
+}
