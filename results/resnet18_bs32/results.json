@@ -1,0 +1,99 @@
+{
+  "model": "ResNet-18, ImageNet-pretrained, fine-tuned",
+  "architecture": "resnet18",
+  "total_parameters": 11188824,
+  "training_minutes": 13.348959977767663,
+  "head_stage_trainable_parameters": 12312,
+  "best_epoch": 6,
+  "best_val_loss": 0.01171321030619571,
+  "best_val_accuracy": 0.9952777777777778,
+  "test": {
+    "loss": 0.014531160719701165,
+    "num_images": 10800,
+    "accuracy": 0.995462962962963,
+    "macro_f1": 0.9954584438934138,
+    "per_class_f1": {
+      "A": 1.0,
+      "B": 1.0,
+      "C": 1.0,
+      "D": 1.0,
+      "E": 0.995575221238938,
+      "F": 0.9977728285077951,
+      "G": 1.0,
+      "H": 1.0,
+      "I": 0.9977728285077951,
+      "K": 1.0,
+      "L": 1.0,
+      "M": 0.9625668449197861,
+      "N": 0.9595375722543352,
+      "O": 1.0,
+      "P": 0.994413407821229,
+      "Q": 0.994475138121547,
+      "R": 1.0,
+      "S": 0.9966555183946488,
+      "T": 0.9988901220865705,
+      "U": 1.0,
+      "V": 0.9977777777777778,
+      "W": 0.9966777408637874,
+      "X": 1.0,
+      "Y": 0.9988876529477196
+    },
+    "most_confused": [
+      {
+        "true": "N",
+        "predicted": "M",
+        "count": 35
+      },
+      {
+        "true": "P",
+        "predicted": "Q",
+        "count": 5
+      },
+      {
+        "true": "I",
+        "predicted": "E",
+        "count": 2
+      },
+      {
+        "true": "F",
+        "predicted": "W",
+        "count": 2
+      },
+      {
+        "true": "S",
+        "predicted": "E",
+        "count": 2
+      },
+      {
+        "true": "V",
+        "predicted": "W",
+        "count": 1
+      },
+      {
+        "true": "S",
+        "predicted": "V",
+        "count": 1
+      },
+      {
+        "true": "Y",
+        "predicted": "T",
+        "count": 1
+      }
+    ]
+  },
+  "extra_splits": {
+    "test_official": {
+      "accuracy": 1.0,
+      "num_images": 24
+    }
+  },
+  "forward_pass_images_per_second": 2046.3102911248293,
+  "forward_pass_batch_size": 32,
+  "checkpoint_epoch": 6,
+  "environment": {
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "cuda": "none",
+    "device": "mps"
+  }
+}

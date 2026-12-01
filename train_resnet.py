@@ -7,6 +7,9 @@ The epoch with the lowest validation loss is checkpointed and evaluated once on 
 Run from the repository root after `python data_processing.py`:
     python train_resnet.py               train both stages, then evaluate on test
     python train_resnet.py --eval-only   evaluate the saved checkpoint on test without training
+
+If the checkpoint and results.json of a finished run already exist, the run loads them instead of
+training again (train_or_load); pass --retrain to train anyway.
 """
 
 import argparse
@@ -43,8 +46,8 @@ class StageConfig:
     freeze_backbone: bool
 
 
-def parse_args() -> argparse.Namespace:
-    """Return the command-line settings."""
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Return the command-line settings, read from `argv` (default: sys.argv)."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument(
         "--data-dir",
@@ -52,7 +55,7 @@ def parse_args() -> argparse.Namespace:
         default=Path("data/asl_alphabet"),
         help="folder containing train.csv, val.csv, and test.csv",
     )
-    parser.add_argument("--checkpoint", type=Path, default=Path("checkpoints/resnet18_best.pt"))
+    parser.add_argument("--checkpoint", type=Path, default=Path("output/resnet18/resnet18_best.pt"))
     parser.add_argument("--results-dir", type=Path, default=Path("results/resnet18"))
     parser.add_argument("--image-size-px", type=int, default=224, help="square input size in pixels")
     parser.add_argument("--batch-size", type=int, default=64)
@@ -70,7 +73,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--eval-only", action="store_true", help="evaluate --checkpoint on test without training")
     parser.add_argument("--no-pretrained", action="store_true", help="start from random weights instead of ImageNet")
-    return parser.parse_args()
+    parser.add_argument(
+        "--retrain",
+        action="store_true",
+        help="train even if --checkpoint and --results-dir already hold a finished run",
+    )
+    return parser.parse_args(argv)
 
 
 def check_inputs(args: argparse.Namespace) -> None:
@@ -245,9 +253,46 @@ def evaluate_splits(model: torch.nn.Module, args: argparse.Namespace, device: to
     }
 
 
-def main() -> None:
-    """Train (unless --eval-only), evaluate the best checkpoint, and write results.json."""
-    args = parse_args()
+def will_load(args: argparse.Namespace) -> bool:
+    """Return whether this run loads its checkpoint instead of training.
+
+    That is the case with --eval-only, or when --checkpoint and results.json both exist (a finished run)
+    and --retrain is not given. A run that stopped early leaves a checkpoint but no results.json, so it
+    trains again from the start.
+    """
+    finished = args.checkpoint.is_file() and (args.results_dir / asl.RESULTS_FILE).is_file()
+    return bool(args.eval_only or (finished and not args.retrain))
+
+
+def train_or_load(
+    model: torch.nn.Module, args: argparse.Namespace, device: torch.device, info: asl.CheckpointInfo
+) -> dict[str, Any]:
+    """Train the model and save its best checkpoint, or load the checkpoint of a finished run.
+
+    Returns the training summary: freshly measured when training, read from results.json when loading.
+    """
+    results_path = args.results_dir / asl.RESULTS_FILE
+    if will_load(args):
+        if not args.eval_only:
+            print(f"Found a finished run in {args.results_dir}; loading {args.checkpoint} (--retrain to train again)")
+        summary: dict[str, Any] = asl.read_json(results_path) if results_path.is_file() else {}
+        return summary
+
+    asl.write_json(
+        {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}, args.results_dir / asl.CONFIG_FILE
+    )
+    description = RANDOM_INIT_DESCRIPTION if args.no_pretrained else PRETRAINED_DESCRIPTION
+    return {
+        "model": description,
+        "architecture": info.architecture,
+        "total_parameters": asl.count_parameters(model),
+        **train(model, args, device, info),
+    }
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Train or load the model, evaluate the best checkpoint, and write results.json."""
+    args = parse_args(argv)
     check_inputs(args)
     asl.seed_everything(args.seed)
     device = asl.get_device()
@@ -255,26 +300,13 @@ def main() -> None:
     environment = asl.environment_info(device)
     print("Device:", environment["device"])
 
-    results_path = args.results_dir / asl.RESULTS_FILE
-    model = asl.build_resnet18(len(info.class_names), pretrained=not (args.no_pretrained or args.eval_only))
+    model = asl.build_resnet18(len(info.class_names), pretrained=not (args.no_pretrained or will_load(args)))
     model = model.to(device)
-    if args.eval_only:
-        summary = asl.read_json(results_path) if results_path.is_file() else {}
-    else:
-        asl.write_json(
-            {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}, args.results_dir / asl.CONFIG_FILE
-        )
-        description = RANDOM_INIT_DESCRIPTION if args.no_pretrained else PRETRAINED_DESCRIPTION
-        summary = {
-            "model": description,
-            "architecture": info.architecture,
-            "total_parameters": asl.count_parameters(model),
-            **train(model, args, device, info),
-        }
+    summary = train_or_load(model, args, device, info)
 
     checkpoint_epoch = asl.load_checkpoint(model, info, args.checkpoint, device)
     summary.update(evaluate_splits(model, args, device), checkpoint_epoch=checkpoint_epoch, environment=environment)
-    asl.write_json(summary, results_path)
+    asl.write_json(summary, args.results_dir / asl.RESULTS_FILE)
     print("Saved results to", args.results_dir)
 
 
