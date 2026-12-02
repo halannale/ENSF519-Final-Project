@@ -1,0 +1,99 @@
+{
+  "model": "ResNet-18, ImageNet-pretrained, fine-tuned",
+  "architecture": "resnet18",
+  "total_parameters": 11188824,
+  "training_minutes": 13.084149415284628,
+  "head_stage_trainable_parameters": 12312,
+  "best_epoch": 4,
+  "best_val_loss": 0.019482054181038013,
+  "best_val_accuracy": 0.9925925925925926,
+  "test": {
+    "loss": 0.03069460930117337,
+    "num_images": 10800,
+    "accuracy": 0.9892592592592593,
+    "macro_f1": 0.9891539182235286,
+    "per_class_f1": {
+      "A": 0.974025974025974,
+      "B": 0.9988901220865705,
+      "C": 1.0,
+      "D": 1.0,
+      "E": 0.9933774834437086,
+      "F": 0.9977728285077951,
+      "G": 1.0,
+      "H": 0.9988901220865705,
+      "I": 1.0,
+      "K": 1.0,
+      "L": 0.9966555183946488,
+      "M": 0.9630434782608696,
+      "N": 0.9613636363636363,
+      "O": 0.9911894273127754,
+      "P": 0.98989898989899,
+      "Q": 0.9911894273127754,
+      "R": 1.0,
+      "S": 0.9374262101534829,
+      "T": 1.0,
+      "U": 0.9841986455981941,
+      "V": 0.9814207650273225,
+      "W": 0.9988901220865705,
+      "X": 0.9814612868047983,
+      "Y": 1.0
+    },
+    "most_confused": [
+      {
+        "true": "N",
+        "predicted": "M",
+        "count": 27
+      },
+      {
+        "true": "S",
+        "predicted": "A",
+        "count": 22
+      },
+      {
+        "true": "S",
+        "predicted": "X",
+        "count": 17
+      },
+      {
+        "true": "U",
+        "predicted": "V",
+        "count": 13
+      },
+      {
+        "true": "S",
+        "predicted": "O",
+        "count": 8
+      },
+      {
+        "true": "P",
+        "predicted": "Q",
+        "count": 8
+      },
+      {
+        "true": "M",
+        "predicted": "N",
+        "count": 7
+      },
+      {
+        "true": "S",
+        "predicted": "E",
+        "count": 6
+      }
+    ]
+  },
+  "extra_splits": {
+    "test_official": {
+      "accuracy": 1.0,
+      "num_images": 24
+    }
+  },
+  "forward_pass_images_per_second": 1696.4450199192427,
+  "forward_pass_batch_size": 128,
+  "checkpoint_epoch": 4,
+  "environment": {
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "cuda": "none",
+    "device": "mps"
+  }
+}

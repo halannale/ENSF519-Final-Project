@@ -1,0 +1,89 @@
+{
+  "model": "ResNet-18, ImageNet-pretrained, fine-tuned",
+  "architecture": "resnet18",
+  "total_parameters": 11188824,
+  "training_minutes": 13.26938977429915,
+  "head_stage_trainable_parameters": 12312,
+  "best_epoch": 7,
+  "best_val_loss": 0.01075713070517011,
+  "best_val_accuracy": 0.9965740740740741,
+  "test": {
+    "loss": 0.021614263585439088,
+    "num_images": 10800,
+    "accuracy": 0.9958333333333333,
+    "macro_f1": 0.9958310884961231,
+    "per_class_f1": {
+      "A": 1.0,
+      "B": 1.0,
+      "C": 1.0,
+      "D": 1.0,
+      "E": 0.9977827050997783,
+      "F": 1.0,
+      "G": 1.0,
+      "H": 0.994475138121547,
+      "I": 0.9988876529477196,
+      "K": 1.0,
+      "L": 1.0,
+      "M": 0.9719222462203023,
+      "N": 0.9702517162471396,
+      "O": 1.0,
+      "P": 0.994413407821229,
+      "Q": 1.0,
+      "R": 1.0,
+      "S": 0.9966555183946488,
+      "T": 0.989010989010989,
+      "U": 1.0,
+      "V": 1.0,
+      "W": 1.0,
+      "X": 0.9977827050997783,
+      "Y": 0.9887640449438202
+    },
+    "most_confused": [
+      {
+        "true": "N",
+        "predicted": "M",
+        "count": 26
+      },
+      {
+        "true": "Y",
+        "predicted": "T",
+        "count": 10
+      },
+      {
+        "true": "P",
+        "predicted": "H",
+        "count": 5
+      },
+      {
+        "true": "S",
+        "predicted": "X",
+        "count": 2
+      },
+      {
+        "true": "I",
+        "predicted": "E",
+        "count": 1
+      },
+      {
+        "true": "S",
+        "predicted": "E",
+        "count": 1
+      }
+    ]
+  },
+  "extra_splits": {
+    "test_official": {
+      "accuracy": 1.0,
+      "num_images": 24
+    }
+  },
+  "forward_pass_images_per_second": 1829.9652504624823,
+  "forward_pass_batch_size": 64,
+  "checkpoint_epoch": 7,
+  "environment": {
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "cuda": "none",
+    "device": "mps"
+  }
+}
