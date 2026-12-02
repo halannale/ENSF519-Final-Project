@@ -31,7 +31,7 @@ def main():
     best_model = project.ScratchCNN().to(DEVICE)
     best_model.load_state_dict(torch.load(BEST_CHECKPOINT, map_location=DEVICE, weights_only=True))
 
-    test_loss, test_accuracy, test_predictions = project.evaluate(best_model, test_loader, DEVICE)
+    test_loss, test_accuracy, test_predictions = project.evaluate_cnn(best_model, test_loader, DEVICE)
     print(f"Best Checkpoint: {BEST_CHECKPOINT}")
     print(f"Test Loss:       {test_loss:.4f}")
     print(f"Test Accuracy:   {test_accuracy:.4f}")

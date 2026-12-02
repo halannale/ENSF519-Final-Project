@@ -40,8 +40,8 @@ def main():
 
     weight_decay = 0.0
     # pass val_loader so training validates each epoch and keeps the best weights
-    baseline_history = project.train_or_load("baseline_scratch_cnn", baseline_model, train_loader, DEVICE, num_epochs=NUM_EPOCHS, val_loader=val_loader, lr=BASELINE_LR, weight_decay=weight_decay)
-    baseline_val_losses, baseline_val_accuracy, baseline_predictions = project.evaluate(baseline_model, val_loader, DEVICE)
+    baseline_history = project.train_or_load_cnn("baseline_scratch_cnn", baseline_model, train_loader, DEVICE, num_epochs=NUM_EPOCHS, val_loader=val_loader, lr=BASELINE_LR, weight_decay=weight_decay)
+    baseline_val_losses, baseline_val_accuracy, baseline_predictions = project.evaluate_cnn(baseline_model, val_loader, DEVICE)
 
     batches_per_epoch = len(train_loader)
     baseline_epoch_loss = np.array(
@@ -52,7 +52,7 @@ def main():
     print(f"Validation accuracy: {baseline_val_accuracy:.4f}")
 
     # train accuracy without augmentation, to compare against validation (overfitting check)
-    _, baseline_train_accuracy, _ = project.evaluate(baseline_model, train_eval_loader, DEVICE)
+    _, baseline_train_accuracy, _ = project.evaluate_cnn(baseline_model, train_eval_loader, DEVICE)
     print(f"Train accuracy: {baseline_train_accuracy:.4f}")
     print(f"Train - val accuracy gap: {baseline_train_accuracy - baseline_val_accuracy:+.4f}")
 
@@ -107,8 +107,8 @@ def main():
     for lr in learning_rates:
         torch.manual_seed(SEED)
         model = project.ScratchCNN().to(DEVICE)
-        model_history = project.train_or_load(f"lr_scratch_cnn_lr{lr}", model, train_loader, DEVICE, num_epochs=NUM_EPOCHS, val_loader=val_loader, lr=lr, weight_decay=weight_decay)
-        model_val_losses, model_val_accuracy, model_val_predictions = project.evaluate(model, val_loader, DEVICE)
+        model_history = project.train_or_load_cnn(f"lr_scratch_cnn_lr{lr}", model, train_loader, DEVICE, num_epochs=NUM_EPOCHS, val_loader=val_loader, lr=lr, weight_decay=weight_decay)
+        model_val_losses, model_val_accuracy, model_val_predictions = project.evaluate_cnn(model, val_loader, DEVICE)
 
         print(f"model_{lr}:")
         print(f"Validation loss:     {model_val_losses:.4f}")
@@ -162,8 +162,8 @@ def main():
         model = project.ScratchCNN().to(DEVICE)
         bs_train_loader = project.get_loader(DATA_DIR, "train", bs, project.get_train_transform(128))
         bs_val_loader   = project.get_loader(DATA_DIR, "val",   batch_size=bs, transform=project.get_eval_transform(128))
-        model_history = project.train_or_load(f"bs_scratch_cnn_bs{bs}", model, bs_train_loader, DEVICE, num_epochs=NUM_EPOCHS, val_loader=bs_val_loader, lr=BASELINE_LR, weight_decay=weight_decay)
-        model_val_losses, model_val_accuracy, model_val_predictions = project.evaluate(model, val_loader, DEVICE)
+        model_history = project.train_or_load_cnn(f"bs_scratch_cnn_bs{bs}", model, bs_train_loader, DEVICE, num_epochs=NUM_EPOCHS, val_loader=bs_val_loader, lr=BASELINE_LR, weight_decay=weight_decay)
+        model_val_losses, model_val_accuracy, model_val_predictions = project.evaluate_cnn(model, bs_val_loader, DEVICE)
 
         print(f"model_{bs}:")
         print(f"Validation loss:     {model_val_losses:.4f}")

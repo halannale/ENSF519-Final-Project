@@ -69,3 +69,9 @@ from .training import (
     seed_everything,
     train_one_epoch,
 )
+
+from .training_scratchcnn import (
+    train_or_load_cnn,
+    evaluate_cnn,
+    train_cnn_model,
+)
