@@ -1,0 +1,19 @@
+# Lint, format, and type-check the ResNet-18 and comparison code on every commit.
+# Widen `files` once the other modules pass `ruff check` and `mypy`.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        files: &owned ^(train_resnet\.py|compare_models\.py|src/ensf519_final_project/(resnet|training|metrics|plots|checkpoint|run_artifacts)\.py)$
+      - id: ruff-format
+        files: *owned
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: uv run mypy
+        language: system
+        types: [python]
+        files: *owned
