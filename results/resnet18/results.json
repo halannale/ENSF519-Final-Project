@@ -71,13 +71,8 @@
       }
     ]
   },
-  "extra_splits": {
-    "test_official": {
-      "accuracy": 1.0,
-      "num_images": 24
-    }
-  },
-  "forward_pass_images_per_second": 2855.739210928771,
+  "extra_splits": {},
+  "forward_pass_images_per_second": 2788.801047295295,
   "forward_pass_batch_size": 64,
   "checkpoint_epoch": 6,
   "environment": {
