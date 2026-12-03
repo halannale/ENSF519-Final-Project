@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import ensf519_final_project as asl
+import src.ensf519_final_project as asl
 import train_resnet
 
 RESULTS_ROOT = Path("results")

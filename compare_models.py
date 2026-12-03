@@ -22,7 +22,7 @@ import numpy as np
 from matplotlib.figure import Figure
 from sklearn.metrics import ConfusionMatrixDisplay
 
-import ensf519_final_project as asl
+import src.ensf519_final_project as asl
 
 FIGURE_DPI = 150
 CURVES_FIGSIZE_IN = (11.0, 4.0)
@@ -80,7 +80,7 @@ def comparison_table(runs: list[ModelRun]) -> str:
         "Test accuracy",
         "Test macro F1",
         "Forward pass (images/s)",
-    ] + [f"{s} accuracy" for s in extra_splits]
+    ]
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     for run in runs:
         summary = run.summary
@@ -93,7 +93,7 @@ def comparison_table(runs: list[ModelRun]) -> str:
             format_optional(test.get("accuracy"), ".4f"),
             format_optional(test.get("macro_f1"), ".4f"),
             format_optional(summary.get("forward_pass_images_per_second"), ".0f"),
-        ] + [format_optional(summary.get("extra_splits", {}).get(s, {}).get("accuracy"), ".4f") for s in extra_splits]
+        ]
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)
 

@@ -75,13 +75,35 @@ Outputs:
 
 | Path | Contents |
 |---|---|
-| `output/resnet18/resnet18_best.pt` | best weights, with the class list and image size they need |
+| `checkpoints/resnet18_best.pt` | best weights, with the class list and image size they need |
 | `results/resnet18/config.json` | settings of the run |
 | `results/resnet18/history.json` | loss and accuracy per epoch, and loss per training step |
 | `results/resnet18/results.json` | test accuracy, macro and per-letter F1, most confused letters, speed, environment |
 | `results/resnet18/test_predictions.json` | true and predicted letter of every test image |
 | `results/resnet18/curves.png` | training and validation curves |
 | `results/resnet18/confusion_matrix.png` | normalized test confusion matrix |
+
+## CNN from Scratch
+
+1. **Train & Tune (`train_scratchcnn.py`)**: Trains `ScratchCNN` from random weights on 224x224 RGB inputs using Adam (`lr=1e-3`, `batch_size=32`), logs training/validation    metrics, and saves the best checkpoint.
+2. **Evaluate & Visualize (`test_final_scratch_model.py`)**: Loads `outputs/checkpoints/bs_scratch_cnn_bs32.pt`, evaluates final test loss and accuracy on the 10,800-image test split
+
+```
+uv run python train_scratchcnn.py
+uv run python test_final_scratch_model.py
+```
+
+Outputs:
+
+| Path | Contents |
+|---|---|
+| `checkpoints/bs_scratch_cnn_bs32.pt` | best ScratchCNN model weights |
+| `assets/scratch_cnn_confusion_matrix.png` | test set confusion matrix across the 24 static letters |
+| `assets/scratch_cnn_samples.png` | sample test predictions and Grad-CAM attention overlays |
+| `results/scratch_cnn/config.json` | settings of the run (if exported for comparison) |
+| `results/scratch_cnn/history.json` | loss and accuracy per epoch, and loss per training step |
+| `results/scratch_cnn/results.json` | test accuracy, macro and per-letter F1, most confused letters, speed |
+| `results/scratch_cnn/test_predictions.json` | true and predicted letter of every test image |
 | `output/resnet18/resnet18_<run>.pt`, `results/resnet18_<run>/` | the same files for each sweep run, see Hyperparameter sweep |
 | `results/resnet18_sweep.md` | the five sweep runs ranked by validation accuracy |
 
@@ -164,6 +186,9 @@ asl.write_json({"model": "Scratch CNN", "total_parameters": asl.count_parameters
 | File | Contents |
 |---|---|
 | `data_processing.py` | downloads the dataset and writes the split CSVs |
+| `train_scratchcnn.py` | CNN training and evaluation |
+| `train_resnet.py` | two-stage ResNet-18 training and evaluation |
+| `test_final_scratch_model.py` | generate confusion matrix and final test loss and accuracy for CNN model |
 | `train_resnet.py` | two-stage ResNet-18 training and evaluation, with `train_or_load` |
 | `sweep_resnet.py` | the five-run learning rate and batch size sweep |
 | `compare_models.py` | comparison table and figures across models |

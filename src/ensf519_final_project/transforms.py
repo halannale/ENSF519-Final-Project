@@ -8,7 +8,7 @@ IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
 
 
-def get_train_transform(image_size=128):
+def get_train_transform(image_size=224):
     """Augmented transform for the training split (no horizontal flip)."""
     return transforms.Compose([
         transforms.RandomResizedCrop(image_size, scale=(0.75, 1.0), ratio=(0.9, 1.1)),
@@ -19,7 +19,7 @@ def get_train_transform(image_size=128):
     ])
 
 
-def get_eval_transform(image_size=128):
+def get_eval_transform(image_size=224):
     """Deterministic transform for the val and test splits."""
     return transforms.Compose([
         transforms.Resize((image_size, image_size)),

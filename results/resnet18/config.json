@@ -1,6 +1,6 @@
 {
   "data_dir": "data\\asl_alphabet",
-  "checkpoint": "checkpoints\\resnet18_best.pt",
+  "checkpoint": "output\\resnet18\\resnet18_best.pt",
   "results_dir": "results\\resnet18",
   "image_size_px": 224,
   "batch_size": 64,
@@ -14,5 +14,6 @@
     "test_official"
   ],
   "eval_only": false,
-  "no_pretrained": false
+  "no_pretrained": false,
+  "retrain": false
 }

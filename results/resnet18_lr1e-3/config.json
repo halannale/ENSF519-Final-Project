@@ -1,7 +1,7 @@
 {
-  "data_dir": "data/asl_alphabet",
-  "checkpoint": "checkpoints/resnet18_lr1e-3.pt",
-  "results_dir": "results/resnet18_lr1e-3",
+  "data_dir": "data\\asl_alphabet",
+  "checkpoint": "output\\resnet18\\resnet18_lr1e-3.pt",
+  "results_dir": "results\\resnet18_lr1e-3",
   "image_size_px": 224,
   "batch_size": 64,
   "head_epochs": 2,
@@ -14,5 +14,6 @@
     "test_official"
   ],
   "eval_only": false,
-  "no_pretrained": false
+  "no_pretrained": false,
+  "retrain": false
 }

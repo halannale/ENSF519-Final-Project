@@ -5,10 +5,6 @@ import matplotlib.pyplot as plt
 
 DATA_DIR = "./data/asl_alphabet"
 
-# set to True to display a grid of augmented training images
-SHOW_AUGMENTATIONS = False
-
-
 def main():
     # check if the dataset exists, download it if it doesn't
     # the download_asl_dataset was changed to create train_all.csv and test_official.csv instead of train_all.csv and test.csv
@@ -32,7 +28,6 @@ def main():
     assert not blocks["train"] & blocks["val"], "train/val share blocks"
     assert not blocks["train"] & blocks["test"], "train/test share blocks"
     assert not blocks["val"] & blocks["test"], "val/test share blocks"
-    print("No overlap between splits")
 
     # check the transforms and loaders: batch shapes, normalization, and model output
     train_loader = project.get_loader(DATA_DIR, "train", 64, project.get_train_transform(128))
@@ -43,39 +38,6 @@ def main():
         print(f"{name}: images {tuple(images.shape)}, labels {tuple(labels.shape)}, dtype {images.dtype}")
         print(f"  mean: {images.mean().item():.3f}, std: {images.std().item():.3f}, "
               f"min/max: {images.min().item():.2f}/{images.max().item():.2f}")
-
-    model = project.ScratchCNN()
-    print("Model output shape:", tuple(model(images).shape))  # expect (64, 24)
-
-    # show augmented versions of training images (undoes the normalization so they display correctly)
-    # before/after: original image in the first column, augmented versions after it
-    if SHOW_AUGMENTATIONS:
-        import torch
-        mean = torch.tensor(project.IMAGENET_MEAN).view(3, 1, 1)
-        std = torch.tensor(project.IMAGENET_STD).view(3, 1, 1)
-
-        aug_dataset = project.ASLDataset(DATA_DIR, "train", transform=project.get_train_transform(128))
-        raw_dataset = project.ASLDataset(DATA_DIR, "train")  # no transform, so it returns the original PIL image
-
-        # letters that are easy to confuse, so you can check the augmentation isn't blurring the differences
-        letters = ["A", "M", "N", "S", "T"]
-        indices = [next(i for i, r in enumerate(aug_dataset.rows) if r["ClassName"] == letter)
-                   for letter in letters]
-
-        n_aug = 7
-        fig, axes = plt.subplots(len(indices), n_aug + 1, figsize=(2 * (n_aug + 1), 2 * len(indices)))
-        for row, idx in enumerate(indices):
-            original, label = raw_dataset[idx]
-            axes[row, 0].imshow(original)
-            axes[row, 0].set_title(f"{project.STATIC_LETTERS[label]} (original)", fontsize=8)
-            for col in range(1, n_aug + 1):
-                image, _ = aug_dataset[idx]  # a new random augmentation each call
-                axes[row, col].imshow((image * std + mean).clamp(0, 1).permute(1, 2, 0))
-                axes[row, col].set_title("augmented", fontsize=8)
-        for ax in axes.flat:
-            ax.axis("off")
-        plt.tight_layout()
-        plt.show()
 
     # check that the splits are correct
     # train_rows = project.read_rows(os.path.join(DATA_DIR, "train.csv"))
