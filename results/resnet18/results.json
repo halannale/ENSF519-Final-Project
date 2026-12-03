@@ -2,82 +2,72 @@
   "model": "ResNet-18, ImageNet-pretrained, fine-tuned",
   "architecture": "resnet18",
   "total_parameters": 11188824,
-  "training_minutes": 18.955442688333278,
+  "training_minutes": 12.556146341667045,
   "head_stage_trainable_parameters": 12312,
   "best_epoch": 6,
-  "best_val_loss": 0.015538380336046233,
-  "best_val_accuracy": 0.9948148148148148,
+  "best_val_loss": 0.009903311687381981,
+  "best_val_accuracy": 0.9966666666666667,
   "test": {
-    "loss": 0.014523377897741394,
+    "loss": 0.009780224635475222,
     "num_images": 10800,
-    "accuracy": 0.9944444444444445,
-    "macro_f1": 0.9944503814962391,
+    "accuracy": 0.9966666666666667,
+    "macro_f1": 0.9966619374620237,
     "per_class_f1": {
-      "A": 0.9988901220865705,
-      "B": 0.9988901220865705,
+      "A": 1.0,
+      "B": 1.0,
       "C": 1.0,
       "D": 1.0,
-      "E": 0.9857612267250822,
+      "E": 1.0,
       "F": 1.0,
       "G": 1.0,
-      "H": 0.9922822491730982,
-      "I": 0.98989898989899,
+      "H": 0.9977827050997783,
+      "I": 1.0,
       "K": 1.0,
       "L": 1.0,
-      "M": 0.9823788546255506,
-      "N": 0.9820627802690582,
+      "M": 0.9846491228070176,
+      "N": 0.9842342342342343,
       "O": 1.0,
-      "P": 0.9910313901345291,
-      "Q": 0.9988901220865705,
+      "P": 0.9772727272727273,
+      "Q": 0.9803921568627451,
       "R": 1.0,
-      "S": 0.98989898989899,
+      "S": 1.0,
       "T": 1.0,
-      "U": 0.9876265466816648,
-      "V": 0.9814612868047983,
-      "W": 0.9921612541993281,
-      "X": 0.995575221238938,
+      "U": 0.9988876529477196,
+      "V": 0.9977777777777778,
+      "W": 0.9988901220865705,
+      "X": 1.0,
       "Y": 1.0
     },
     "most_confused": [
       {
+        "true": "P",
+        "predicted": "Q",
+        "count": 18
+      },
+      {
         "true": "N",
         "predicted": "M",
-        "count": 12
-      },
-      {
-        "true": "U",
-        "predicted": "V",
-        "count": 10
-      },
-      {
-        "true": "I",
-        "predicted": "E",
-        "count": 9
+        "count": 13
       },
       {
         "true": "P",
         "predicted": "H",
-        "count": 7
+        "count": 2
       },
       {
-        "true": "W",
+        "true": "U",
         "predicted": "V",
-        "count": 7
+        "count": 1
       },
       {
-        "true": "S",
-        "predicted": "E",
-        "count": 4
-      },
-      {
-        "true": "S",
-        "predicted": "X",
-        "count": 4
+        "true": "V",
+        "predicted": "W",
+        "count": 1
       },
       {
         "true": "M",
         "predicted": "N",
-        "count": 4
+        "count": 1
       }
     ]
   },
@@ -87,13 +77,13 @@
       "num_images": 24
     }
   },
-  "forward_pass_images_per_second": 3974.2579860229766,
+  "forward_pass_images_per_second": 2855.739210928771,
   "forward_pass_batch_size": 64,
   "checkpoint_epoch": 6,
   "environment": {
-    "python": "3.12.15",
-    "torch": "2.15.0+cu132",
-    "cuda": "13.2",
-    "device": "NVIDIA GeForce RTX 5070"
+    "python": "3.12.16",
+    "torch": "2.14.1+cu126",
+    "cuda": "12.6",
+    "device": "NVIDIA GeForce RTX 3070 Ti"
   }
 }

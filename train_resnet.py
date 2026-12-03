@@ -22,7 +22,7 @@ from typing import Any
 import torch
 from torch.utils.data import DataLoader
 
-import ensf519_final_project as asl
+import src.ensf519_final_project as asl
 
 PRETRAINED_DESCRIPTION = "ResNet-18, ImageNet-pretrained, fine-tuned"
 RANDOM_INIT_DESCRIPTION = "ResNet-18, random initialization"
