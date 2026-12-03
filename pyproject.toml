@@ -1,102 +1,55 @@
 [project]
-name = "ensf519-final-project"
+name = "ensf519-final_project"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
-authors = [
-    { name = "halannale", email = "halanna.le@ucalgary.ca" }
-]
-requires-python = ">=3.12,<3.15"
+requires-python = ">=3.12"
 dependencies = [
-    "jupyter>=1.1.1",
+    "ftfy>=6.3.0",
+    "ipykernel>=7.3.0",
+    "ipywidgets>=8.1.0",
+    "jupyterlab>=4.5.10",
     "kagglehub>=1.0.3",
-    "matplotlib>=3.11.2",
-    "numpy>=2.5.5",
-    "scikit-learn>=1.9.1",
-    "torch>=2.15.0",
-    "torchvision>=0.29.2",
+    "matplotlib>=3.10.9",
+    "numpy>=2.4.6",
+    "pillow>=12.1.1",
+    "pyarrow>=22.0.0",
+    "regex>=2025.0.0",
+    "tqdm>=4.67.0",
 ]
 
-[project.scripts]
-ensf519-final-project = "ensf519_final_project:main"
-
-[build-system]
-requires = ["uv_build>=0.12.18,<0.13.0"]
-build-backend = "uv_build"
-
-[dependency-groups]
-dev = [
-    "mypy>=2.4.1",
-    "pre-commit>=4.7.0",
-    "ruff>=0.17.6",
+[project.optional-dependencies]
+cpu = [
+    "torch>=2.11.0",
+    "torchvision>=0.26.0",
+]
+cuda = [
+    "torch>=2.11.0",
+    "torchvision>=0.26.0",
 ]
 
-# NVIDIA CUDA 13.2 builds of PyTorch on Windows and Linux; macOS uses the default PyPI builds.
+[tool.uv]
+conflicts = [
+    [
+        { extra = "cpu" },
+        { extra = "cuda" },
+    ],
+]
+
 [tool.uv.sources]
-torch = [{ index = "pytorch-cu132", marker = "sys_platform != 'darwin'" }]
-torchvision = [{ index = "pytorch-cu132", marker = "sys_platform != 'darwin'" }]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cuda" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cuda" },
+]
 
 [[tool.uv.index]]
-name = "pytorch-cu132"
-url = "https://download.pytorch.org/whl/cu132"
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
-
-[tool.ruff]
-line-length = 120
-target-version = "py312"
-
-[tool.ruff.lint]
-select = ["ALL"]
-ignore = [
-    "D203",    # conflicts with D211 (no blank line before class docstring)
-    "D213",    # conflicts with D212 (summary on the first docstring line)
-    "COM812",  # conflicts with the ruff formatter
-    "T201",    # print is the progress output of the command-line scripts
-    "PLR0913", # training functions take model, loaders, optimizer, device, and settings
-    "S101",    # assert is used to narrow Optional types for mypy
-    "CPY001",  # course project files carry no copyright header
-    "TRY003",  # exception messages name the missing file or mismatched setting inline
-    "EM101",   # same as TRY003
-    "EM102",   # same as TRY003
-]
-
-[tool.ruff.lint.per-file-ignores]
-"*.py" = ["INP001"]  # top-level scripts are not part of a package
-"src/ensf519_final_project/training.py" = [
-    "N812",    # `functional as F` is the PyTorch convention
-    "NPY002",  # seeds NumPy's global generator, which other code may draw from
-]
-"src/ensf519_final_project/run_artifacts.py" = ["ANN401"]  # parsed JSON has no static type
-
-[tool.mypy]
-python_version = "3.12"
-strict = true
-mypy_path = "src"
-explicit_package_bases = true
-untyped_calls_exclude = [
-    "torch",  # Tensor.backward has no annotations
-    "ensf519_final_project.data",
-    "ensf519_final_project.model",
-    "ensf519_final_project.transforms",
-    "ensf519_final_project.utils",
-]
-
-[[tool.mypy.overrides]]
-module = ["sklearn.*", "kagglehub.*", "torchvision.*"]
-ignore_missing_imports = true
-
-# The package's __init__.py re-exports names without __all__.
-[[tool.mypy.overrides]]
-module = ["ensf519_final_project"]
-implicit_reexport = true
-
-# Modules that are not type-annotated yet; their errors are not reported, and calls into them are allowed.
-[[tool.mypy.overrides]]
-module = [
-    "ensf519_final_project.data",
-    "ensf519_final_project.model",
-    "ensf519_final_project.transforms",
-    "ensf519_final_project.utils",
-]
-ignore_errors = true
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
