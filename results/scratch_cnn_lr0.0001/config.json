@@ -1,0 +1,8 @@
+{
+  "model": "Scratch CNN (lr=0.0001, bs=64)",
+  "batch_size": 64,
+  "lr": 0.0001,
+  "epochs": 7,
+  "image_size_px": 128,
+  "seed": 519
+}

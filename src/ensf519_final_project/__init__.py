@@ -1,4 +1,4 @@
-from .model import ScratchCNN
+from .scratchcnn_model import ScratchCNN
 
 from .data import (
     ASLDataset,
@@ -68,10 +68,5 @@ from .training import (
     get_device,
     seed_everything,
     train_one_epoch,
-)
-
-from .training_scratchcnn import (
     train_or_load_cnn,
-    evaluate_cnn,
-    train_cnn_model,
 )

@@ -16,6 +16,102 @@ FINAL_LR = 1e-3 # based on training experiments
 FINAL_BATCHSIZE = 32 # based on training experiments
 BEST_CHECKPOINT = "output/checkpoints/bs_scratch_cnn_bs32.pt"
 
+def export_scratch_results(
+    model,
+    history,
+    test_loader,
+    device,
+    *,
+    results_dir: str,
+    model_label: str,
+    batch_size: int,
+    lr: float,
+    steps_per_epoch: int,
+):
+    """Write config.json, history.json, test_predictions.json, results.json, curves.png, and confusion_matrix.png."""
+    out_dir = Path(results_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    class_names = list(project.STATIC_LETTERS)
+
+    # 1. config.json
+    project.write_json(
+        {
+            "model": model_label,
+            "batch_size": batch_size,
+            "lr": lr,
+            "epochs": len(history["val_accuracy"]),
+            "image_size_px": 128,
+            "seed": SEED,
+        },
+        out_dir / project.CONFIG_FILE,
+    )
+
+    # 2. history.json & curves.png
+    val_losses = history.get("val_loss", [])
+    val_accs = history.get("val_accuracy", [])
+    step_losses = history.get("train_loss", [])
+    ep_losses = history.get("epoch_train_loss", [])
+    ep_accs = history.get("epoch_train_acc", [])
+
+    records = []
+    for i in range(len(val_accs)):
+        if i < len(ep_losses):
+            t_loss = ep_losses[i]
+        elif len(step_losses) >= (i + 1) * steps_per_epoch:
+            chunk = step_losses[i * steps_per_epoch : (i + 1) * steps_per_epoch]
+            t_loss = sum(chunk) / len(chunk)
+        else:
+            t_loss = 0.0
+
+        records.append(
+            project.EpochRecord(
+                epoch=i + 1,
+                stage="train",
+                train_loss=t_loss,
+                train_accuracy_on_augmented=ep_accs[i] if i < len(ep_accs) else 0.0,
+                val_loss=val_losses[i],
+                val_accuracy=val_accs[i],
+                duration_s=0.0,
+            )
+        )
+    project.write_history(records, step_losses, out_dir)
+    project.plot_history(records, out_dir / "curves.png", f"{model_label} training curves", [])
+
+    # 3. Evaluate on test set & write test_predictions.json, confusion_matrix.png, and results.json
+    test_res = project.evaluate(model, test_loader, device)
+    metrics = project.classification_metrics(test_res.labels, test_res.predictions, class_names)
+    confused = project.most_confused_pairs(test_res.labels, test_res.predictions, class_names)
+    project.write_test_predictions(test_res.labels, test_res.predictions, class_names, out_dir)
+    project.plot_confusion_matrix(
+        test_res.labels,
+        test_res.predictions,
+        class_names,
+        out_dir / "confusion_matrix.png",
+        f"{model_label} test confusion matrix (accuracy {metrics['accuracy']:.3f})",
+    )
+
+    best_ep = history.get("best_epoch")
+    best_idx = (best_ep - 1) if best_ep else -1
+    project.write_json(
+        {
+            "model": model_label,
+            "architecture": "ScratchCNN",
+            "total_parameters": project.count_parameters(model),
+            "training_minutes": history.get("training_minutes", 0.0),
+            "best_epoch": best_ep,
+            "best_val_loss": val_losses[best_idx] if val_losses else None,
+            "best_val_accuracy": val_accs[best_idx] if val_accs else None,
+            "test": {
+                "loss": test_res.mean_loss,
+                "num_images": len(test_res.labels),
+                **metrics,
+                "most_confused": confused,
+            },
+        },
+        out_dir / project.RESULTS_FILE,
+    )
+    print(f"Saved artifacts to {out_dir}")
+
 def main():
     torch.manual_seed(SEED)
     if torch.cuda.is_available():
@@ -31,13 +127,15 @@ def main():
     best_model = project.ScratchCNN().to(DEVICE)
     best_model.load_state_dict(torch.load(BEST_CHECKPOINT, map_location=DEVICE, weights_only=True))
 
-    test_loss, test_accuracy, test_predictions = project.evaluate_cnn(best_model, test_loader, DEVICE)
+    test_loss, test_accuracy, test_predictions, test_labels = project.evaluate(best_model, test_loader, DEVICE)
     print(f"Best Checkpoint: {BEST_CHECKPOINT}")
     print(f"Test Loss:       {test_loss:.4f}")
     print(f"Test Accuracy:   {test_accuracy:.4f}")
 
-    y_true = np.array([int(row["ClassId"]) for row in test_loader.dataset.rows])
-    y_pred = test_predictions.numpy()
+    export_scratch_results(best_model, test_loss, test_predictions, test_labels, train_eval_loader, DEVICE)
+
+    y_true = np.array(test_labels)
+    y_pred = np.array(test_predictions)
     labels = list(range(len(project.STATIC_LETTERS)))
     confusion_matrix = metrics.confusion_matrix(y_true, y_pred, labels=labels)
 

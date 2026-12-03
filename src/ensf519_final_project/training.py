@@ -13,6 +13,11 @@ from torch.optim import Optimizer
 from torch.optim.lr_scheduler import LRScheduler
 from torch.utils.data import DataLoader
 
+import copy
+import os
+import time
+
+SCRATCH_CHECKPOINT_DIR = "output/scratchcnn"
 
 class EpochStats(NamedTuple):
     """Training statistics of one epoch."""
@@ -29,6 +34,69 @@ class EvalResult(NamedTuple):
     accuracy: float
     predictions: npt.NDArray[np.int64]
     labels: npt.NDArray[np.int64]
+
+def train_or_load_cnn(name, model, train_loader, device, num_epochs, val_loader, lr, weight_decay=0.0):
+    """Train using train_one_epoch and evaluate, or load existing checkpoint."""
+    os.makedirs(SCRATCH_CHECKPOINT_DIR, exist_ok=True)
+    model_path = os.path.join(SCRATCH_CHECKPOINT_DIR, f"{name}.pt")
+    history_path = os.path.join(SCRATCH_CHECKPOINT_DIR, f"{name}_history.pt")
+
+    if os.path.exists(model_path) and os.path.exists(history_path):
+        model.load_state_dict(torch.load(model_path, map_location=device, weights_only=True))
+        history = torch.load(history_path, weights_only=False)
+        print(f"Loaded {model_path}")
+        return history
+
+    history = {
+        "train_loss": [],
+        "epoch_train_loss": [],
+        "epoch_train_acc": [],
+        "val_loss": [],
+        "val_accuracy": [],
+        "best_epoch": None,
+        "training_minutes": 0.0,
+    }
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer, T_max=num_epochs * len(train_loader)
+    )
+
+    best_acc, best_loss, best_state = -1.0, float("inf"), None
+    start_s = time.perf_counter()
+
+    for epoch in range(num_epochs):
+        train_stats = train_one_epoch(
+            model, train_loader, optimizer=optimizer, scheduler=scheduler, device=device
+        )
+        val_res = evaluate(model, val_loader, device)
+
+        history["train_loss"].extend(train_stats.step_losses)
+        history["epoch_train_loss"].append(train_stats.mean_loss)
+        history["epoch_train_acc"].append(train_stats.accuracy_on_augmented)
+        history["val_loss"].append(val_res.mean_loss)
+        history["val_accuracy"].append(val_res.accuracy)
+
+        if val_res.accuracy > best_acc or (
+            val_res.accuracy == best_acc and val_res.mean_loss < best_loss
+        ):
+            best_acc, best_loss = val_res.accuracy, val_res.mean_loss
+            best_state = copy.deepcopy(model.state_dict())
+            history["best_epoch"] = epoch + 1
+
+        print(
+            f"Epoch {epoch + 1}/{num_epochs}: "
+            f"train loss {train_stats.mean_loss:.4f}, "
+            f"val loss {val_res.mean_loss:.4f}, val acc {val_res.accuracy:.4f}"
+            f"{' (best)' if history['best_epoch'] == epoch + 1 else ''}"
+        )
+
+    history["training_minutes"] = (time.perf_counter() - start_s) / 60.0
+    if best_state is not None:
+        model.load_state_dict(best_state)
+
+    torch.save(model.state_dict(), model_path)
+    torch.save(history, history_path)
+    return history
 
 
 def seed_everything(seed: int) -> None:

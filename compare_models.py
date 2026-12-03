@@ -22,7 +22,7 @@ import numpy as np
 from matplotlib.figure import Figure
 from sklearn.metrics import ConfusionMatrixDisplay
 
-import ensf519_final_project as asl
+import src.ensf519_final_project as asl
 
 FIGURE_DPI = 150
 CURVES_FIGSIZE_IN = (11.0, 4.0)
