@@ -85,7 +85,7 @@ Outputs:
 
 ## CNN from Scratch
 
-1. **Train & Tune (`train_scratchcnn.py`)**: Trains `ScratchCNN` from random weights on 224x224 RGB inputs using Adam (`lr=1e-3`, `batch_size=32`), logs training/validation    metrics, and saves the best checkpoint.
+1. **Train & Tune (`train_scratchcnn.py`)**: Trains `ScratchCNN` from random weights on 224x224 RGB inputs using AdamW (`lr=1e-3`, `batch_size=64`) for 7 epochs, then the same with lr 1e-4 and 1e-5 and with batch size 32 and 128, logs training/validation metrics, and saves the best checkpoint of each run.
 2. **Evaluate & Visualize (`test_final_scratch_model.py`)**: Loads `output/scratchcnn/bs_scratch_cnn_bs32.pt`, evaluates final test loss and accuracy on the 10,800-image test split
 
 ```
