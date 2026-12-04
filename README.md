@@ -24,18 +24,18 @@ shared between splits. Kaggle's 24 test images are kept as `test_official.csv`.
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```
-uv sync
+uv sync --extra cuda
 ```
 
-On Windows and Linux, `uv sync` installs the CUDA 13.2 builds of torch and torchvision from the
-PyTorch index (see `[tool.uv.sources]` in `pyproject.toml`). These support the RTX 50 series.
+On Windows and Linux, `uv sync --extra cuda` installs the CUDA 12.6 builds of torch and torchvision from the
+PyTorch index (see `[tool.uv.sources]` in `pyproject.toml`). Plain `uv sync` installs no torch.
 Check the GPU is found with:
 
 ```
 uv run python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 ```
 
-On macOS, `uv sync` installs the standard PyTorch build, and the training scripts use Apple's GPU
+On macOS, `uv sync --extra cpu` installs the standard PyTorch build, and the training scripts use Apple's GPU
 through MPS when no CUDA GPU is present (each run prints `Device: mps`). Check it with:
 
 ```
@@ -75,7 +75,7 @@ Outputs:
 
 | Path | Contents |
 |---|---|
-| `checkpoints/resnet18_best.pt` | best weights, with the class list and image size they need |
+| `output/resnet18/resnet18_best.pt` | best weights, with the class list and image size they need |
 | `results/resnet18/config.json` | settings of the run |
 | `results/resnet18/history.json` | loss and accuracy per epoch, and loss per training step |
 | `results/resnet18/results.json` | test accuracy, macro and per-letter F1, most confused letters, speed, environment |
@@ -85,8 +85,8 @@ Outputs:
 
 ## CNN from Scratch
 
-1. **Train & Tune (`train_scratchcnn.py`)**: Trains `ScratchCNN` from random weights on 224x224 RGB inputs using Adam (`lr=1e-3`, `batch_size=32`), logs training/validation    metrics, and saves the best checkpoint.
-2. **Evaluate & Visualize (`test_final_scratch_model.py`)**: Loads `outputs/checkpoints/bs_scratch_cnn_bs32.pt`, evaluates final test loss and accuracy on the 10,800-image test split
+1. **Train & Tune (`train_scratchcnn.py`)**: Trains `ScratchCNN` from random weights on 224x224 RGB inputs using AdamW (`lr=1e-3`, `batch_size=64`) for 7 epochs, then the same with lr 1e-4 and 1e-5 and with batch size 32 and 128, logs training/validation metrics, and saves the best checkpoint of each run.
+2. **Evaluate & Visualize (`test_final_scratch_model.py`)**: Loads `output/scratchcnn/bs_scratch_cnn_bs32.pt`, evaluates final test loss and accuracy on the 10,800-image test split
 
 ```
 uv run python train_scratchcnn.py
@@ -97,12 +97,12 @@ Outputs:
 
 | Path | Contents |
 |---|---|
-| `checkpoints/bs_scratch_cnn_bs32.pt` | best ScratchCNN model weights |
-| `assets/scratch_cnn_confusion_matrix.png` | test set confusion matrix across the 24 static letters |
-| `assets/scratch_cnn_samples.png` | sample test predictions and Grad-CAM attention overlays |
-| `results/scratch_cnn/config.json` | settings of the run (if exported for comparison) |
+| `output/scratchcnn/bs_scratch_cnn_bs32.pt` | best ScratchCNN model weights |
+| `results/scratch_cnn_confusion_matrix.png` | test set confusion matrix across the 24 static letters |
+| `results/scratch_cnn_samples.png` | sample test images with true and predicted letter |
+| `results/scratch_cnn/config.json` | settings of the run |
 | `results/scratch_cnn/history.json` | loss and accuracy per epoch, and loss per training step |
-| `results/scratch_cnn/results.json` | test accuracy, macro and per-letter F1, most confused letters, speed |
+| `results/scratch_cnn/results.json` | test accuracy, macro and per-letter F1, most confused letters |
 | `results/scratch_cnn/test_predictions.json` | true and predicted letter of every test image |
 | `output/resnet18/resnet18_<run>.pt`, `results/resnet18_<run>/` | the same files for each sweep run, see Hyperparameter sweep |
 | `results/resnet18_sweep.md` | the five sweep runs ranked by validation accuracy |
@@ -141,15 +141,15 @@ done
 
 `sweep_resnet.py` then loaded all five finished runs and built the table. Running it on a machine
 that has none of the checkpoints trains the missing runs itself. The best run by validation
-accuracy is lr 1e-3, and only its checkpoint is committed in addition to the baseline's:
+accuracy is lr 1e-3, and all five checkpoints are in `output/resnet18/`:
 
 | Run | Batch size | Fine-tune lr | Best epoch | Val accuracy | Test accuracy |
 |---|---|---|---|---|---|
-| lr1e-3 | 64 | 1e-3 | 7 | 0.9966 | 0.9958 |
-| bs32 | 32 | 1e-4 | 6 | 0.9953 | 0.9955 |
-| baseline | 64 | 1e-4 | 6 | 0.9948 | 0.9944 |
-| bs128 | 128 | 1e-4 | 4 | 0.9926 | 0.9893 |
-| lr1e-5 | 64 | 1e-5 | 7 | 0.9867 | 0.9803 |
+| lr1e-3 | 64 | 1e-3 | 4 | 0.9977 | 0.9946 |
+| bs32 | 32 | 1e-4 | 7 | 0.9970 | 0.9952 |
+| baseline | 64 | 1e-4 | 6 | 0.9967 | 0.9967 |
+| bs128 | 128 | 1e-4 | 7 | 0.9965 | 0.9952 |
+| lr1e-5 | 64 | 1e-5 | 7 | 0.9845 | 0.9802 |
 
 ## Comparing models
 
@@ -159,8 +159,8 @@ uv run python compare_models.py
 
 reads every `results/<model>/results.json` and writes to `results/`:
 
-- `comparison.md`: parameters, training time, test accuracy, macro F1, forward-pass speed, and
-  `test_official` accuracy, one row per model
+- `comparison.md`: parameters, training time, test accuracy, macro F1, and forward-pass speed,
+  one row per model
 - `comparison_curves.png`: validation loss and accuracy per epoch
 - `comparison_per_class_f1.png`: test F1 of every letter
 - `comparison_confusion.png`: test confusion matrices side by side
@@ -169,7 +169,7 @@ Any model shows up in the comparison once its training script writes the same fi
 helpers in the package do this for any PyTorch model:
 
 ```python
-import ensf519_final_project as asl
+import src.ensf519_final_project as asl
 
 result = asl.evaluate(model, test_loader, device)
 metrics = asl.classification_metrics(result.labels, result.predictions, list(asl.STATIC_LETTERS))
@@ -187,14 +187,14 @@ asl.write_json({"model": "Scratch CNN", "total_parameters": asl.count_parameters
 |---|---|
 | `data_processing.py` | downloads the dataset and writes the split CSVs |
 | `train_scratchcnn.py` | CNN training and evaluation |
-| `train_resnet.py` | two-stage ResNet-18 training and evaluation |
 | `test_final_scratch_model.py` | generate confusion matrix and final test loss and accuracy for CNN model |
 | `train_resnet.py` | two-stage ResNet-18 training and evaluation, with `train_or_load` |
 | `sweep_resnet.py` | the five-run learning rate and batch size sweep |
 | `compare_models.py` | comparison table and figures across models |
-| `src/ensf519_final_project/data.py` | dataset download, block split, `ASLDataset`, `get_loader` |
+| `src/ensf519_final_project/utils.py` | dataset download, block split |
+| `src/ensf519_final_project/data.py` | `ASLDataset`, `get_loader` |
 | `src/ensf519_final_project/transforms.py` | training augmentation and evaluation transforms |
-| `src/ensf519_final_project/model.py` | CNN trained from scratch |
+| `src/ensf519_final_project/scratchcnn_model.py` | CNN trained from scratch |
 | `src/ensf519_final_project/resnet.py` | ResNet-18 builder and freezing helpers |
 | `src/ensf519_final_project/training.py` | seeding, device choice, training and evaluation loops |
 | `src/ensf519_final_project/metrics.py` | accuracy, F1, most confused letters, forward-pass speed |

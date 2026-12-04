@@ -8,13 +8,14 @@ from sklearn import metrics
 import random
 from PIL import Image
 import os
+from pathlib import Path
 
 DATA_DIR = "./data/asl_alphabet"
 SEED = 519
 
 FINAL_LR = 1e-3 # based on training experiments
 FINAL_BATCHSIZE = 32 # based on training experiments
-BEST_CHECKPOINT = "output/checkpoints/bs_scratch_cnn_bs32.pt"
+BEST_CHECKPOINT = "output/scratchcnn/bs_scratch_cnn_bs32.pt"
 
 def export_scratch_results(
     model,
@@ -40,7 +41,7 @@ def export_scratch_results(
             "batch_size": batch_size,
             "lr": lr,
             "epochs": len(history["val_accuracy"]),
-            "image_size_px": 128,
+            "image_size_px": 224,
             "seed": SEED,
         },
         out_dir / project.CONFIG_FILE,
@@ -121,8 +122,8 @@ def main():
     else:
         DEVICE = torch.device("cpu")
 
-    train_eval_loader = project.get_loader(DATA_DIR, "train", batch_size=FINAL_BATCHSIZE, transform=project.get_eval_transform(128))
-    test_loader  = project.get_loader(DATA_DIR, "test",  batch_size=FINAL_BATCHSIZE, transform=project.get_eval_transform(128))
+    train_eval_loader = project.get_loader(DATA_DIR, "train", batch_size=FINAL_BATCHSIZE, transform=project.get_eval_transform(224))
+    test_loader  = project.get_loader(DATA_DIR, "test",  batch_size=FINAL_BATCHSIZE, transform=project.get_eval_transform(224))
 
     best_model = project.ScratchCNN().to(DEVICE)
     best_model.load_state_dict(torch.load(BEST_CHECKPOINT, map_location=DEVICE, weights_only=True))
@@ -132,7 +133,14 @@ def main():
     print(f"Test Loss:       {test_loss:.4f}")
     print(f"Test Accuracy:   {test_accuracy:.4f}")
 
-    export_scratch_results(best_model, test_loss, test_predictions, test_labels, train_eval_loader, DEVICE)
+    history = torch.load("output/scratchcnn/bs_scratch_cnn_bs32_history.pt", weights_only=False)
+    
+    export_scratch_results(best_model, history, test_loader, DEVICE,
+        results_dir="results/scratch_cnn_bs32",
+        model_label=f"Scratch CNN (lr=1e-3, bs={FINAL_BATCHSIZE})",
+        batch_size=FINAL_BATCHSIZE, lr=FINAL_LR,
+        steps_per_epoch=len(train_eval_loader),
+    )
 
     y_true = np.array(test_labels)
     y_pred = np.array(test_predictions)
