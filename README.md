@@ -24,18 +24,18 @@ shared between splits. Kaggle's 24 test images are kept as `test_official.csv`.
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```
-uv sync
+uv sync --extra cuda
 ```
 
-On Windows and Linux, `uv sync` installs the CUDA 13.2 builds of torch and torchvision from the
-PyTorch index (see `[tool.uv.sources]` in `pyproject.toml`). These support the RTX 50 series.
+On Windows and Linux, `uv sync --extra cuda` installs the CUDA 12.6 builds of torch and torchvision from the
+PyTorch index (see `[tool.uv.sources]` in `pyproject.toml`). Plain `uv sync` installs no torch.
 Check the GPU is found with:
 
 ```
 uv run python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 ```
 
-On macOS, `uv sync` installs the standard PyTorch build, and the training scripts use Apple's GPU
+On macOS, `uv sync --extra cpu` installs the standard PyTorch build, and the training scripts use Apple's GPU
 through MPS when no CUDA GPU is present (each run prints `Device: mps`). Check it with:
 
 ```
