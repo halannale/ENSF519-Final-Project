@@ -159,8 +159,8 @@ uv run python compare_models.py
 
 reads every `results/<model>/results.json` and writes to `results/`:
 
-- `comparison.md`: parameters, training time, test accuracy, macro F1, forward-pass speed, and
-  `test_official` accuracy, one row per model
+- `comparison.md`: parameters, training time, test accuracy, macro F1, and forward-pass speed,
+  one row per model
 - `comparison_curves.png`: validation loss and accuracy per epoch
 - `comparison_per_class_f1.png`: test F1 of every letter
 - `comparison_confusion.png`: test confusion matrices side by side
