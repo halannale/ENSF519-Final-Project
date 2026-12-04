@@ -187,7 +187,6 @@ asl.write_json({"model": "Scratch CNN", "total_parameters": asl.count_parameters
 |---|---|
 | `data_processing.py` | downloads the dataset and writes the split CSVs |
 | `train_scratchcnn.py` | CNN training and evaluation |
-| `train_resnet.py` | two-stage ResNet-18 training and evaluation |
 | `test_final_scratch_model.py` | generate confusion matrix and final test loss and accuracy for CNN model |
 | `train_resnet.py` | two-stage ResNet-18 training and evaluation, with `train_or_load` |
 | `sweep_resnet.py` | the five-run learning rate and batch size sweep |
