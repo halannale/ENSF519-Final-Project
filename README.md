@@ -145,11 +145,11 @@ accuracy is lr 1e-3, and all five checkpoints are in `output/resnet18/`:
 
 | Run | Batch size | Fine-tune lr | Best epoch | Val accuracy | Test accuracy |
 |---|---|---|---|---|---|
-| lr1e-3 | 64 | 1e-3 | 7 | 0.9966 | 0.9958 |
-| bs32 | 32 | 1e-4 | 6 | 0.9953 | 0.9955 |
-| baseline | 64 | 1e-4 | 6 | 0.9948 | 0.9944 |
-| bs128 | 128 | 1e-4 | 4 | 0.9926 | 0.9893 |
-| lr1e-5 | 64 | 1e-5 | 7 | 0.9867 | 0.9803 |
+| lr1e-3 | 64 | 1e-3 | 4 | 0.9977 | 0.9946 |
+| bs32 | 32 | 1e-4 | 7 | 0.9970 | 0.9952 |
+| baseline | 64 | 1e-4 | 6 | 0.9967 | 0.9967 |
+| bs128 | 128 | 1e-4 | 7 | 0.9965 | 0.9952 |
+| lr1e-5 | 64 | 1e-5 | 7 | 0.9845 | 0.9802 |
 
 ## Comparing models
 
