@@ -18,19 +18,19 @@ def conv_block(in_channels, out_channels):
 class ScratchCNN(nn.Module):
     """Four conv blocks (32 -> 256 channels), global average pooling, linear classifier.
 
-    Expects (batch, 3, 128, 128) input and returns raw logits of shape
+    Expects (batch, 3, 224, 224) input and returns raw logits of shape
     (batch, num_classes), which is what nn.CrossEntropyLoss wants (no softmax here).
     """
 
     def __init__(self, num_classes=len(STATIC_LETTERS)):
         super().__init__()
         self.features = nn.Sequential(
-            conv_block(3, 32),     # 128x128 -> 64x64
-            conv_block(32, 64),    # 64x64   -> 32x32
-            conv_block(64, 128),   # 32x32   -> 16x16
-            conv_block(128, 256),  # 16x16   -> 8x8
+            conv_block(3, 32),     # 224x224 -> 112x112
+            conv_block(32, 64),    # 112x112 -> 56x56
+            conv_block(64, 128),   # 56x56   -> 28x28
+            conv_block(128, 256),  # 28x28   -> 14x14
         )
-        self.pool = nn.AdaptiveAvgPool2d(1)  # 256 x 8 x 8 -> 256 x 1 x 1
+        self.pool = nn.AdaptiveAvgPool2d(1)  # 256 x 14 x 14 -> 256 x 1 x 1
         self.classifier = nn.Linear(256, num_classes)
 
     def forward(self, x):
