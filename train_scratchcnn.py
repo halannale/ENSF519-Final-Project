@@ -36,7 +36,7 @@ def export_scratch_results(
             "batch_size": batch_size,
             "lr": lr,
             "epochs": len(history["val_accuracy"]),
-            "image_size_px": 128,
+            "image_size_px": 224,
             "seed": SEED,
         },
         out_dir / project.CONFIG_FILE,
@@ -117,12 +117,12 @@ def main():
     else:
         DEVICE = torch.device("cpu")
 
-    train_loader = project.get_loader(DATA_DIR, "train", BASELINE_BATCHSIZE, project.get_train_transform(128))
-    val_loader   = project.get_loader(DATA_DIR, "val",   batch_size=BASELINE_BATCHSIZE, transform=project.get_eval_transform(128))
-    test_loader  = project.get_loader(DATA_DIR, "test",  batch_size=BASELINE_BATCHSIZE, transform=project.get_eval_transform(128))
+    train_loader = project.get_loader(DATA_DIR, "train", BASELINE_BATCHSIZE, project.get_train_transform(224))
+    val_loader   = project.get_loader(DATA_DIR, "val",   batch_size=BASELINE_BATCHSIZE, transform=project.get_eval_transform(224))
+    test_loader  = project.get_loader(DATA_DIR, "test",  batch_size=BASELINE_BATCHSIZE, transform=project.get_eval_transform(224))
 
     # train split with the eval transform (no augmentation), used to measure train accuracy
-    train_eval_loader = project.get_loader(DATA_DIR, "train", batch_size=BASELINE_BATCHSIZE, transform=project.get_eval_transform(128))
+    train_eval_loader = project.get_loader(DATA_DIR, "train", batch_size=BASELINE_BATCHSIZE, transform=project.get_eval_transform(224))
 
     baseline_model = project.ScratchCNN().to(DEVICE)
 
@@ -281,8 +281,8 @@ def main():
     for bs in batch_sizes:
         torch.manual_seed(SEED)
         model = project.ScratchCNN().to(DEVICE)
-        bs_train_loader = project.get_loader(DATA_DIR, "train", bs, project.get_train_transform(128))
-        bs_val_loader   = project.get_loader(DATA_DIR, "val",   batch_size=bs, transform=project.get_eval_transform(128))
+        bs_train_loader = project.get_loader(DATA_DIR, "train", bs, project.get_train_transform(224))
+        bs_val_loader   = project.get_loader(DATA_DIR, "val",   batch_size=bs, transform=project.get_eval_transform(224))
         model_history = project.train_or_load_cnn(f"bs_scratch_cnn_bs{bs}", model, bs_train_loader, DEVICE, num_epochs=NUM_EPOCHS, val_loader=bs_val_loader, lr=BASELINE_LR, weight_decay=weight_decay)
         model_val_losses, model_val_accuracy, model_val_predictions, model_val_labels = project.evaluate(model, bs_val_loader, DEVICE)
 
