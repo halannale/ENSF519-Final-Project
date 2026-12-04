@@ -41,7 +41,7 @@ def export_scratch_results(
             "batch_size": batch_size,
             "lr": lr,
             "epochs": len(history["val_accuracy"]),
-            "image_size_px": 128,
+            "image_size_px": 224,
             "seed": SEED,
         },
         out_dir / project.CONFIG_FILE,
@@ -122,8 +122,8 @@ def main():
     else:
         DEVICE = torch.device("cpu")
 
-    train_eval_loader = project.get_loader(DATA_DIR, "train", batch_size=FINAL_BATCHSIZE, transform=project.get_eval_transform(128))
-    test_loader  = project.get_loader(DATA_DIR, "test",  batch_size=FINAL_BATCHSIZE, transform=project.get_eval_transform(128))
+    train_eval_loader = project.get_loader(DATA_DIR, "train", batch_size=FINAL_BATCHSIZE, transform=project.get_eval_transform(224))
+    test_loader  = project.get_loader(DATA_DIR, "test",  batch_size=FINAL_BATCHSIZE, transform=project.get_eval_transform(224))
 
     best_model = project.ScratchCNN().to(DEVICE)
     best_model.load_state_dict(torch.load(BEST_CHECKPOINT, map_location=DEVICE, weights_only=True))
