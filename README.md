@@ -191,9 +191,10 @@ asl.write_json({"model": "Scratch CNN", "total_parameters": asl.count_parameters
 | `train_resnet.py` | two-stage ResNet-18 training and evaluation, with `train_or_load` |
 | `sweep_resnet.py` | the five-run learning rate and batch size sweep |
 | `compare_models.py` | comparison table and figures across models |
-| `src/ensf519_final_project/data.py` | dataset download, block split, `ASLDataset`, `get_loader` |
+| `src/ensf519_final_project/utils.py` | dataset download, block split |
+| `src/ensf519_final_project/data.py` | `ASLDataset`, `get_loader` |
 | `src/ensf519_final_project/transforms.py` | training augmentation and evaluation transforms |
-| `src/ensf519_final_project/model.py` | CNN trained from scratch |
+| `src/ensf519_final_project/scratchcnn_model.py` | CNN trained from scratch |
 | `src/ensf519_final_project/resnet.py` | ResNet-18 builder and freezing helpers |
 | `src/ensf519_final_project/training.py` | seeding, device choice, training and evaluation loops |
 | `src/ensf519_final_project/metrics.py` | accuracy, F1, most confused letters, forward-pass speed |
