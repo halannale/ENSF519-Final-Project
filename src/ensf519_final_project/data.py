@@ -57,10 +57,10 @@ def get_loader(data_dir, split, batch_size, transform):
     )
     
     if split == "train":
-        loader = DataLoader(dataset, shuffle=True, batch_size=batch_size, num_workers=4, persistent_workers=True)
+        loader = DataLoader(dataset, shuffle=True, batch_size=batch_size, num_workers=2, persistent_workers=True, pin_memory=True)
     if split == "val":
-        loader = DataLoader(dataset, shuffle=False, batch_size=batch_size, num_workers=4, persistent_workers=True)
+        loader = DataLoader(dataset, shuffle=False, batch_size=batch_size, num_workers=2, persistent_workers=True, pin_memory=True)
     if split == "test":
-        loader = DataLoader(dataset, shuffle=False, batch_size=batch_size, num_workers=4, persistent_workers=True)
+        loader = DataLoader(dataset, shuffle=False, batch_size=batch_size, num_workers=0, persistent_workers=False)
 
     return loader

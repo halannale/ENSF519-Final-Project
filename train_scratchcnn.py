@@ -5,6 +5,7 @@ import torch.nn.functional as F
 import matplotlib.pyplot as plt
 import numpy as np
 from pathlib import Path
+import gc
 
 DATA_DIR = "./data/asl_alphabet"
 SEED = 519
@@ -181,6 +182,7 @@ def main():
     plt.tight_layout()
     plt.savefig("results/baseline_loss_curve.png", dpi=150)
     plt.show()
+    plt.close()
 
     # per-epoch validation curves (only available when val_loader was passed to train_or_load)
     if baseline_history["val_accuracy"]:
@@ -195,7 +197,9 @@ def main():
         plt.tight_layout()
         plt.savefig("results/baseline_val_curves.png", dpi=150)
         plt.show()
+        plt.close()
 
+    baseline_model = baseline_model.to("cpu")
 
     # compare baseline scratchcnn model with different learning rates
     print("Comparing models with different learning rates:")
@@ -261,6 +265,7 @@ def main():
     plt.legend()
     plt.savefig("results/lr_training_loss_curves.png")
     plt.show()
+    plt.close()
 
     # compare baseline scratchcnn model with different batch sizes
     print("Comparing models with different batch sizes:")
@@ -315,6 +320,8 @@ def main():
         bs_models[f"model_{bs}"] = model.to("cpu")
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+        del bs_train_loader, bs_val_loader
+        gc.collect()
     
     for name, (loss, accuracy, predictions) in bs_model_metrics.items():
         print(f"model:{name:10s} loss:{loss:10.4f} accuracy:{accuracy:10.3f}")
@@ -328,6 +335,7 @@ def main():
     plt.legend()
     plt.savefig("results/bs_training_loss_curves.png")
     plt.show()
+    plt.close()
 
 if __name__ == "__main__":
     main()
